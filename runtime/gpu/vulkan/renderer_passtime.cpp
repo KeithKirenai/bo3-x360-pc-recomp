@@ -62,6 +62,15 @@ namespace vk::renderer::detail
             // draw's count costs one comparison in a small map.
             const char* endedBy = nullptr;
             std::map<const char*, uint64_t> whys;
+            // PassTimesDraw: by colour target, how its draws used the depth surface.
+            struct DrawStats
+            {
+                uint64_t draws = 0, usesDepth = 0, attachedUnused = 0, maskZero = 0, maskZeroPoints = 0,
+                         maskZeroOpened = 0, opened = 0, passesDepthNeverUsed = 0, passesAttached = 0;
+            };
+            std::map<std::string, DrawStats> drawStats;
+            std::string passKey;
+            bool passAttached = false, passUsed = false, passValid = false;
         } t;
 
         uint16_t LabelFor(const std::string& name)
@@ -213,6 +222,40 @@ namespace vk::renderer::detail
         if (t.on && t.counting) t.whys[what]++;
     }
 
+    void PassTimesDraw(const Target& colour, bool depthAttached, bool usesDepth, bool colourMaskZero, bool points,
+                       bool openedInstance)
+    {
+        if (!t.on || !t.counting) return;
+        if (openedInstance && t.passValid && t.passAttached)
+        {
+            Times::DrawStats& was = t.drawStats[t.passKey];
+            was.passesAttached++;
+            if (!t.passUsed) was.passesDepthNeverUsed++;
+        }
+        char name[96];
+        std::snprintf(name, sizeof name, "%ux%u %ux %s", colour.width * colour.scale, colour.height * colour.scale,
+                      unsigned(colour.samples), gpu::ColorTargetFormatName(colour.guestFormat) ?: "?");
+        if (openedInstance)
+        {
+            t.passKey = name;
+            t.passAttached = depthAttached;
+            t.passUsed = false;
+            t.passValid = true;
+        }
+        Times::DrawStats& now = t.drawStats[name];
+        now.draws++;
+        if (openedInstance) now.opened++;
+        if (usesDepth) now.usesDepth++;
+        if (depthAttached && !usesDepth) now.attachedUnused++;
+        if (usesDepth) t.passUsed = true;
+        if (colourMaskZero)
+        {
+            now.maskZero++;
+            if (points) now.maskZeroPoints++;
+            if (openedInstance) now.maskZeroOpened++;
+        }
+    }
+
     // With the device idle.
     void StopPassTimes()
     {
@@ -233,6 +276,14 @@ namespace vk::renderer::detail
                  double(label->instances) / double(frames), double(label->draws) / double(frames), label->name.c_str());
         for (const auto& [why, count] : t.whys)
             LOGI("renderer:   %6.1f a frame: %s", double(count) / double(frames), why);
+        for (const auto& [key, s] : t.drawStats)
+            LOGI("renderer:   depth use %s: a frame %.1f draws, %.1f use depth/stencil, %.1f with depth attached unused, "
+                 "%.1f colour-mask-0 (%.1f points, %.1f opened an instance), %.1f instances opened, %.1f instances with depth "
+                 "attached, %.1f of them never used it", key.c_str(), double(s.draws) / double(frames),
+                 double(s.usesDepth) / double(frames), double(s.attachedUnused) / double(frames),
+                 double(s.maskZero) / double(frames), double(s.maskZeroPoints) / double(frames),
+                 double(s.maskZeroOpened) / double(frames), double(s.opened) / double(frames),
+                 double(s.passesAttached) / double(frames), double(s.passesDepthNeverUsed) / double(frames));
         vkDestroyQueryPool(g.device, t.pool, nullptr);
         t.pool = VK_NULL_HANDLE;
         t.on = false;

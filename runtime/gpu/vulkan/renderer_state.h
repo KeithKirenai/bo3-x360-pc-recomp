@@ -346,8 +346,9 @@ namespace vk::renderer::detail
         // a tile-based GPU loads and stores every tile of the area, drawn
         // into or not. A Mali's default; MW2_TIGHT_PASSES=1 or 0 says.
         bool tightPasses = false;
-        bool smallMaliFrame = false;  // the 960x540 CoD4 campaign configuration
-        // CoD4's 960-wide frame passes need no depth/stencil attachment for
+        bool smallMaliFrame = false;  // a title's 960x540 frame on a Mali of one or two shader cores
+        bool maliFloor = false;       // and, there, Call of Duty 4's campaign scene floor (renderer_scene.cpp)
+        // The 960-wide frame passes need no depth/stencil attachment for
         // draws that neither use nor update it. Zero keeps the old path.
         uint32_t maliFramePitch = 0;
         // A pixel program drawn with the alpha test off is the one built
@@ -1658,4 +1659,8 @@ namespace vk::renderer::detail
     // the one before each instance opened; and a count of anything else.
     void PassTimesEndedBy(const char* why);
     void PassTimesCount(const char* what);
+    // For each colour target the draws told by what they ask of the depth
+    // and stencil surface and of the colour, and the instances they opened.
+    void PassTimesDraw(const Target& colour, bool depthAttached, bool usesDepth, bool colourMaskZero, bool points,
+                       bool openedInstance);
 }
