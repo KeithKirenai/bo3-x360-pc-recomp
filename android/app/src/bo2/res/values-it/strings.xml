@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">CAMPAGNA</string>
+    <string name="game_code_refused">Il codice di gioco su questo dispositivo non corrisponde a questa versione dell\'app: %1$s.\n\nCompilalo di nuovo su questo dispositivo dalla schermata principale dell\'app. I file di gioco e i salvataggi vengono mantenuti.</string>
+    <string name="game_code_refused_build_here">Il codice di gioco su questo dispositivo è stato compilato per un\'altra versione dell\'app e va compilato di nuovo: %1$s.\n\nScegli \"Compila su questo dispositivo\": ci vogliono pochi minuti e i file di gioco e i salvataggi vengono mantenuti.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Zombi dal tuo disco: TranZit. Su console la modalità si trova nella voce Zombi del menu principale; qui questa voce avvia il programma del multigiocatore nella sua modalità Zombi, e la partita parte dal suo menu (Locale o System Link). I tuoi progressi nella campagna non cambiano.</string>
+    <string name="disclaimer">NON UFFICIALE. NON AFFILIATO AD ACTIVISION, TREYARCH O MICROSOFT.</string>
+    <string name="dlc_update_missing">Ci sono %1$d pacchetti, ma non il title update 18 del gioco, che serve ai map pack: è il file tu00000002_00000000 nella cartella 000B0000 del gioco in Content\\0000000000000000 sul disco rigido della console. Finché non lo aggiungi, il gioco è la versione del disco, senza i map pack: campagna, multigiocatore e Zombi funzionano come prima.</string>
+    <string name="dlc_ready">Ci sono %1$d pacchetti e il title update. Campagna, multigiocatore e Zombi ora partono come gioco aggiornato (title update 18), con le mappe multigiocatore dei map pack nell\'elenco mappe di una partita privata o di System Link; rimuovi qui il title update per giocare di nuovo la versione del disco.</string>
+    <string name="dlc_code_missing">Ci sono %1$d pacchetti e il title update, ma non ancora il codice di gioco del gioco aggiornato, che si crea dal tuo disco e dal tuo update: su questo dispositivo con \"Crealo ora\" qui sotto (qualche minuto, in background). Fino ad allora il gioco è la versione del disco, senza i map pack.</string>
+    <string name="dlc_building">Ci sono %1$d pacchetti e il title update, e il codice di gioco del gioco aggiornato è in compilazione su questo dispositivo: %2$s. Puoi uscire da questa schermata e intanto giocare la versione del disco; i map pack saranno nel gioco appena finito.</string>
+    <string name="dlc_build_failed">Ci sono %1$d pacchetti e il title update, ma non è stato possibile compilare il codice di gioco del gioco aggiornato: %2$s Il gioco resta la versione del disco.</string>
+</resources>

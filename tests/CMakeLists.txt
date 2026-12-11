@@ -335,6 +335,14 @@ add_test(NAME xma-raise-mw3 COMMAND xma-raise-mw3-test)
 add_test(NAME xma-raise-cod4 COMMAND xma-raise-cod4-test)
 add_test(NAME xma-raise-aw COMMAND xma-raise-aw-test)
 add_test(NAME xma-raise-bo3 COMMAND xma-raise-bo3-test)
+xma_raise_title(waw 1 XMA_AS_WAW=1)
+xma_raise_title(bo1 1 XMA_AS_BO1=1)
+xma_raise_title(ghosts 1 XMA_AS_GHOSTS=1)
+xma_raise_title(bo2 0 XMA_AS_BO2=1)
+add_test(NAME xma-raise-waw COMMAND xma-raise-waw-test)
+add_test(NAME xma-raise-bo1 COMMAND xma-raise-bo1-test)
+add_test(NAME xma-raise-ghosts COMMAND xma-raise-ghosts-test)
+add_test(NAME xma-raise-bo2 COMMAND xma-raise-bo2-test)
 
 # ---- which titles add a draw's vertex index offset to its vertices ------------
 # T_INDEX_OFFSET (runtime/title.h) for each title, as the title's own
@@ -357,6 +365,14 @@ add_test(NAME index-offset-mw3 COMMAND index-offset-mw3-test)
 add_test(NAME index-offset-cod4 COMMAND index-offset-cod4-test)
 add_test(NAME index-offset-aw COMMAND index-offset-aw-test)
 add_test(NAME index-offset-bo3 COMMAND index-offset-bo3-test)
+index_offset_title(waw 0 INDEX_AS_WAW=1)
+index_offset_title(bo1 0 INDEX_AS_BO1=1)
+index_offset_title(ghosts 0 INDEX_AS_GHOSTS=1)
+index_offset_title(bo2 1 INDEX_AS_BO2=1)
+add_test(NAME index-offset-waw COMMAND index-offset-waw-test)
+add_test(NAME index-offset-bo1 COMMAND index-offset-bo1-test)
+add_test(NAME index-offset-ghosts COMMAND index-offset-ghosts-test)
+add_test(NAME index-offset-bo2 COMMAND index-offset-bo2-test)
 
 # ---- what the driver self-test asks of a driver -----------------------------
 # Its pixel shaders (runtime/gpu/vulkan/selftest.cpp): each the texture
@@ -898,6 +914,12 @@ field_of_view_title(bo1mp MW3_TITLE=1 BO1_TITLE=1 BO1_TITLE_MP=1)
 # is of lines, and a function's one line would register two checks.
 add_test(NAME field-of-view-bo1 COMMAND field-of-view-bo1-test)
 add_test(NAME field-of-view-bo1mp COMMAND field-of-view-bo1mp-test)
+# Black Ops II's two executables the same way: its three functions are Black
+# Ops' with the offsets moved, and its campaign has one cg (no stride).
+field_of_view_title(bo2 MW3_TITLE=1 BO1_TITLE=1 BO2_TITLE=1)
+field_of_view_title(bo2mp MW3_TITLE=1 BO1_TITLE=1 BO1_TITLE_MP=1 BO2_TITLE=1 BO2_TITLE_MP=1)
+add_test(NAME field-of-view-bo2 COMMAND field-of-view-bo2-test)
+add_test(NAME field-of-view-bo2mp COMMAND field-of-view-bo2mp-test)
 
 if(WIN32)
     # The same rule the game is linked with: no C++ runtime beside the

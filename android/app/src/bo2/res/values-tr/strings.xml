@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">HİKÂYE</string>
+    <string name="game_code_refused">Bu cihazdaki oyun kodu uygulamanın bu sürümüyle uyuşmuyor: %1$s.\n\nUygulamanın ana ekranından bu cihazda yeniden derle. Oyun dosyaların ve kayıtların korunur.</string>
+    <string name="game_code_refused_build_here">Bu cihazdaki oyun kodu, uygulamanın başka bir sürümü için derlenmiş ve yeniden derlenmesi gerekiyor: %1$s.\n\n\"Bu cihazda derle\"yi seç: birkaç dakika sürer, oyun dosyaların ve kayıtların korunur.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Diskindeki Zombiler: TranZit. Konsolda bu mod ana menünün Zombiler girişindedir; burada bu giriş çok oyunculu programı Zombiler modunda başlatır ve oyun kendi menüsünden (Yerel veya System Link) başlar. Kampanya ilerlemen değişmez.</string>
+    <string name="disclaimer">RESMİ DEĞİLDİR. ACTIVISION, TREYARCH VEYA MICROSOFT İLE BİR BAĞLANTISI YOKTUR.</string>
+    <string name="dlc_update_missing">Burada %1$d paket var, ama harita paketlerinin ihtiyaç duyduğu oyun güncellemesi 18 yok: konsolun sabit diskinde Content\\0000000000000000 altındaki oyunun 000B0000 klasöründeki tu00000002_00000000 dosyasıdır. Eklenene kadar oyun, harita paketleri olmadan diskin sürümüdür: senaryo, çok oyunculu mod ve Zombiler eskisi gibi çalışır.</string>
+    <string name="dlc_ready">Burada %1$d paket ve oyun güncellemesi var. Senaryo, çok oyunculu mod ve Zombiler artık güncel oyun olarak (güncelleme 18) başlar; harita paketlerinin çok oyunculu haritaları özel maçın veya System Link\'in harita listesindedir. Diskin sürümünü yeniden oynamak için güncellemeyi buradan kaldır.</string>
+    <string name="dlc_code_missing">Burada %1$d paket ve oyun güncellemesi var, ama güncel oyunun oyun kodu henüz yok; kod diskinden ve güncellemenden oluşturulur: bu cihazda aşağıdaki \"Şimdi oluştur\" ile (birkaç dakika, arka planda). O zamana kadar oyun, harita paketleri olmadan diskin sürümüdür.</string>
+    <string name="dlc_building">Burada %1$d paket ve oyun güncellemesi var; güncel oyunun oyun kodu bu cihazda oluşturuluyor: %2$s. Bu ekrandan çıkabilir, bu sırada diskin sürümünü oynayabilirsin; iş bitince harita paketleri oyunda olacak.</string>
+    <string name="dlc_build_failed">Burada %1$d paket ve oyun güncellemesi var, ama güncel oyunun oyun kodu oluşturulamadı: %2$s Oyun diskin sürümü olarak kalır.</string>
+</resources>

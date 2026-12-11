@@ -66,6 +66,37 @@ function(same what a b)
     endif()
 endfunction()
 
+# Black Ops II's branch of CMakeLists.txt stands between World at War's and Black Ops'. Its two hashes are
+# checked against the kit's here, then its branch is taken out of the text the list below is read from, so
+# the other games keep their places in that list.
+string(REGEX MATCH "elseif\\(MW2_IS_BO2\\)[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*set\\(mw3_xex_hash_SP \"([0-9a-f]+)\"\\)[^\n]*\n[^\n]*set\\(mw3_xex_hash_MP \"([0-9a-f]+)\"\\)[^\n]*\n" bo2_branch "${cmake}")
+set(bo2_sp "${CMAKE_MATCH_1}")
+set(bo2_mp "${CMAKE_MATCH_2}")
+if(NOT bo2_branch)
+    problem("CMakeLists.txt: no branch of MW2_IS_BO2 with its two hashes")
+else()
+    string(REPLACE "${bo2_branch}" "" cmake "${cmake}")
+    capture(kit_bo2_sp "${gradle}" "KitTitle\\(\"bo2\", \"default\\.xex\", listOf\\(\"([0-9a-f]+)\"\\)" "the kit's bo2")
+    capture(kit_bo2_mp "${gradle}" "KitTitle\\(\"bo2mp\", \"default_mp\\.xex\", listOf\\(\"([0-9a-f]+)\"\\)" "the kit's bo2mp")
+    same("the kit's bo2 (default.xex) and CMakeLists.txt's" "${kit_bo2_sp}" "${bo2_sp}")
+    same("the kit's bo2mp (default_mp.xex) and CMakeLists.txt's" "${kit_bo2_mp}" "${bo2_mp}")
+    # The images title update 18's patches make of those two, which the runtime checks (kUpdateImageSha256, for the
+    # update's own builds) and writes the executables of the on-device build by (MakeUpdatedExecutable): the one
+    # image named twice in install.cpp must be the same, and the kit must name no SHA-256 of its own for them.
+    read_text(install "runtime/install/install.cpp")
+    capture(update_mp "${install}" "BO2_TITLE_TU18\\) && defined\\(BO2_TITLE_MP\\)[^\"]*kUpdateImageSha256 = \"([0-9a-f]+)\"" "install.cpp kUpdateImageSha256 (bo2mptu18)")
+    capture(update_sp "${install}" "#elif defined\\(BO2_TITLE_TU18\\)\n[^\"]*kUpdateImageSha256 = \"([0-9a-f]+)\"" "install.cpp kUpdateImageSha256 (bo2tu18)")
+    capture(made_mp "${install}" "name == \"default_mp\\.xex\"\n[ ]*\\? \"([0-9a-f]+)\"\n[ ]*: \"[0-9a-f]+\";\n[ ]*const char\\* update = \"title update 18\"" "install.cpp MakeUpdatedExecutable (default_mp.xex)")
+    capture(made_sp "${install}" "name == \"default_mp\\.xex\"\n[ ]*\\? \"[0-9a-f]+\"\n[ ]*: \"([0-9a-f]+)\";\n[ ]*const char\\* update = \"title update 18\"" "install.cpp MakeUpdatedExecutable (default.xex)")
+    same("install.cpp: the multiplayer's update image, kUpdateImageSha256 and MakeUpdatedExecutable" "${update_mp}" "${made_mp}")
+    same("install.cpp: the campaign's update image, kUpdateImageSha256 and MakeUpdatedExecutable" "${update_sp}" "${made_sp}")
+    if(update_mp STREQUAL update_sp)
+        problem("install.cpp: the two executables of title update 18 have the same image hash ${update_mp}")
+    endif()
+    if(NOT gradle MATCHES "KitTitle\\(\"bo2tu18\", \"default\\.xex\", emptyList\\(\\)" OR NOT gradle MATCHES "KitTitle\\(\"bo2mptu18\", \"default_mp\\.xex\", emptyList\\(\\)")
+        problem("build.gradle.kts: the kit's bo2tu18 and bo2mptu18 are no longer titles with no SHA-256 of their own (made by the update's patch)")
+    endif()
+endif()
 
 # CMakeLists.txt's defaults, in the order its branches come: Call of Duty 4,
 # World at War, Black Ops, Ghosts, Advanced Warfare, Black Ops III, Modern

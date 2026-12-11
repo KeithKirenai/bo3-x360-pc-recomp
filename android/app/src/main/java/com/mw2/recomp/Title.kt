@@ -119,6 +119,28 @@ enum class Title(val library: String, val executable: String) {
          */
         val isBo1: Boolean = BuildConfig.APPLICATION_ID.startsWith("com.bo1.")
 
+        /**
+         * com.bo2.recomp*, Call of Duty: Black Ops II: the disc's version alone, two
+         * executables, the campaign's and the multiplayer's, which has the Zombies too
+         * as another mode of the same program (docs/BO2-BRINGUP.md).
+         */
+        val isBo2: Boolean = BuildConfig.APPLICATION_ID.startsWith("com.bo2.")
+
+        /**
+         * The launch data the campaign's startZombies leaves for the multiplayer's
+         * executable (1000 bytes, as hexadecimal): it differs from startMultiplayer's in
+         * one byte, +860, which is 1 for the Zombies and 0 for the multiplayer.
+         */
+        val bo2ZombiesLaunchData: String = "0000000b" + "00".repeat(856) + "01" + "00".repeat(139)
+
+        /**
+         * Whether a run of the multiplayer's executable with [launchData] is the Zombies mode ([bo2]: this
+         * is Black Ops II's app, which names that mode by its launch data alone). Such a run hosts no match,
+         * so the bots set for the multiplayer's matches are not asked of it (GameActivity.hasBots): with
+         * them the runtime queues `map mp_raid` over the Zombies' own start, and the run never reaches a level.
+         */
+        fun isZombiesLaunch(launchData: String, bo2: Boolean = isBo2): Boolean = bo2 && launchData == bo2ZombiesLaunchData
+
         /** The title's number, which a disc's executables carry: what tells this game's disc from another's (DiscImage.kind). */
         val titleId: Long = when {
             isBo3 -> 0x4156091DL
@@ -127,6 +149,7 @@ enum class Title(val library: String, val executable: String) {
             isCod4 -> 0x415607E6L
             isWaw -> 0x4156081CL
             isBo1 -> 0x41560855L
+            isBo2 -> 0x415608C3L
             isMw3 -> 0x415608CBL
             else -> 0x41560817L
         }
@@ -160,7 +183,7 @@ enum class Title(val library: String, val executable: String) {
         val hasBots: Boolean = MULTIPLAYER.carried && BuildConfig.MW2_TU == "tu0" && !isBo3
 
         /** Modern Warfare 2, either version of it. */
-        val isMw2: Boolean = !isMw3 && !isCod4 && !isAw && !isBo3 && !isWaw && !isBo1
+        val isMw2: Boolean = !isMw3 && !isCod4 && !isAw && !isBo3 && !isWaw && !isBo1 && !isBo2
 
         /**
          * The apps whose campaign executable has co-operative modes that go

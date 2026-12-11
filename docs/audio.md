@@ -250,6 +250,41 @@ names for them are its own (`T_FRAME_PROCESSORS` places threads on cores and
 is not a role), so the setting is the title's, and such a title is left at
 -8 as its threads were before the raise.
 
+Black Ops II's job system is that title: its main thread, `Backend`, `Server`
+and three `JQ Worker`s (and `Database`, in the campaign) kick the decoder, so
+six or seven of its threads are raised beside the mixer's own, with the ring
+consumer and the recorder at -8. Measured on the AYN
+Thor (6 December 2026) at a frame limit of 60 as the player sets it, so the
+display is in its 60 Hz mode, in campaign `angola`'s opening and in a match on
+`mp_raid` with six bots, three runs of each, 60 s of play from 6 s after the
+level's own `in play`; the three runs of each, in order:
+
+| | frames a second | gaps over 100 ms | 1% low | consumer ready to run | mixer frames 4 ms or more late | audio frames dropped | silences the device played (window / run) |
+|---|---|---|---|---|---|---|---|
+| angola, as before (raise on) | 54.29, 54.58, 55.95 | 21, 23, 15 | 8.7, 8.2, 9.8 | 23.3, 23.6, 23.1 % | 44, 32, 39 | 14, 1, 3 | 2, 1, 0 / 47, 21, 24 |
+| angola, `MW2_XMA_RAISE=0` (the setting) | 60.00, 60.00, 60.00 | 0, 0, 0 | 42.5, 42.5, 44.8 | 11.4, 11.2, 11.2 % | 15, 22, 18 | 0, 0, 0 | 0, 0, 1 / 17, 18, 19 |
+| angola, consumer and recorder raised with them | 59.85, 59.92, 59.77 | 0, 1, 1 | 44.3, 40.5, 42.9 | 1.9, 11.8, 10.9 % | 814, 22, 25 | 5, 1, 0 | 0, 0, 0 / 25, 20, 18 |
+| match, as before | 56.17, 54.46, 55.29 | 9, 21, 19 | 13.0, 8.3, 9.4 | 1.7, 23.4, 23.5 % | 1116, 62, 52 | 39, 6, 8 | 0, 0, 0 / 47, 28, 32 |
+| match, `MW2_XMA_RAISE=0` (the setting) | 59.39, 59.98, 60.02 | 1, 0, 0 | 26.5, 39.3, 44.4 | 13.8, 14.0, 13.3 % | 45, 30, 32 | 1, 0, 0 | 11, 0, 3 / 25, 15, 15 |
+| match, consumer and recorder raised with them | 60.01, 59.72, 59.18 | 0, 0, 0 | 43.1, 28.3, 24.9 | 12.8, 2.0, 1.3 % | 40, 792, 766 | 11, 8, 2 | 0, 0, 1 / 95, 80, 22 |
+
+The mixer's lateness is `MW2_TRACE_MOVIES=1`'s `movies: mixer frame woke ...
+late` lines (a frame that woke or took 4 ms or more); the silences are the
+device's, from the same trace's `underruns`, in the 60 s window and in the
+whole run (the first 15 or so are the audio's start). Without the raise the
+frame limit is held in every run but one (the match's first run had 59.39 with
+a single gap of 110 ms) and the sound is no worse by any of these counts but
+one: the window of the match had 11 and 3 silences in two runs, each from a
+mixer frame whose callback took 23 to 56 ms with 0.0 to 0.2 ms of processor
+time and none ready to run (blocked, not short of a processor), where the three runs
+as before had none in their window (and, outside it, one stall of
+124 ms during the level's load, with 29 silences, in the run with 39 frames
+dropped). The consumer and the recorder raised with the title's threads hold
+the frames about as well and leave the mixer at the priority of six or seven
+busy threads: three of six runs had 766 to 814 late mixer frames. A raise of
+the kicking thread for the length of a decode only (so that it cannot hold the
+context lock a mixer callback waits for at a low priority) was not tried.
+
 ## Diagnostics
 
 The end-of-run report (diagnostic builds) gives, for the driver, callbacks,

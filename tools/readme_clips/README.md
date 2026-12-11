@@ -76,6 +76,23 @@ The clips of 2 December were already cut from `--bit-rate 40M` recordings, so th
   BO3 also `default_zm.xex`; AW and Ghosts also the install disc's package) and, for BO3, `--image`; `record.py` no longer looks in the
   owner's app folder, lends the package to Ghosts as to AW, and BO3's recipe records 170 s (the flyover is at 72 s, the alley's second run at 84 s).
 
+## Recording (11 December 2026)
+
+- **BO2's clip** - its first: Pyrrhic Victory's convoy after the opening scene (the scenario's own run, devmap angola
+  at 110 s, in play at 146.5 s), recorded on the Thor from the head's own builds: `bo2.rc4.apk` + `bo2-game.rc4.apk`
+  (branch 4a040b7c20, `-PappSuffix=.rc4`, the game package from the published statements' libraries ec48cd72e56b /
+  4e96d06af82e), the disc `Call of Duty - Black Ops II (World).iso` (8,738,846,720 bytes) in the phone's Download and
+  the two executables in `visualqa-bo2`.
+- The recording apps must be debug variants: a release-variant app does not read options.txt, so a first run with the
+  .rc build recorded menus only (`raw/bo2_sr11.mp4`, kept to show the difference); the .rc4 run's console and input
+  scripts ran (game.log: `console: will run "devmap angola" at 110.00 s`, in play at 146.5 s).
+- 175 s recorded, under screenrecord's 180 s cap (the recipe's record seconds), 1920x1080 at a 40 Mbit/s ceiling:
+  7.0 Mbit/s real, 71.84 fps of recorded frames; the play window (146-175 s) averaged 88.8 fps.
+- `encode.sh bo2-cutscene 153.0 13.0` (the convoy, the log's in-play at 146.5 s plus the run's 0.622 s offset): the
+  AVIF at crf 23 cpu-used 4, 6,362,675 bytes, under the 6.5 MB default; `check_clip.py`: 391 frames of 391, worst
+  8x8 block 13.4, mean difference 2.25, colour bias R +0.85 G -0.28 B +0.59. The full-quality MP4 (8,494,908 bytes)
+  is kept in C:/recomp-fast/bo2clip for a future upload.
+
 ## Why an AVIF, 960x540, 30 FPS
 
 The clips were WebPs of 1280x720 at 10 FPS and quality 40, every frame whole, lowered further to stay under 4.5 MB: blocky and choppy.

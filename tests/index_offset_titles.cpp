@@ -25,6 +25,28 @@
 #ifdef INDEX_AS_BO3
 #define BO3_TITLE 1
 #endif
+#undef WAW_TITLE
+#undef BO1_TITLE
+#undef BO2_TITLE
+#undef GHOSTS_TITLE
+#if defined(INDEX_AS_WAW) || defined(INDEX_AS_BO1) || defined(INDEX_AS_BO2) || defined(INDEX_AS_GHOSTS)
+#undef MW3_TITLE
+#define MW3_TITLE 1
+#endif
+#ifdef INDEX_AS_WAW
+#define WAW_TITLE 1
+#endif
+#if defined(INDEX_AS_BO1) || defined(INDEX_AS_BO2)
+#define BO1_TITLE 1
+#endif
+#ifdef INDEX_AS_BO2
+#define BO2_TITLE 1
+#endif
+#ifdef INDEX_AS_GHOSTS
+#undef AW_TITLE
+#define AW_TITLE 1
+#define GHOSTS_TITLE 1
+#endif
 #include "title.h"
 
 #ifndef INDEX_EXPECT_OFFSET

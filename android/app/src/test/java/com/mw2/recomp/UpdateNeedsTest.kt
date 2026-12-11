@@ -25,9 +25,26 @@ class UpdateNeedsTest {
     private val waw = 0x4156081CL
     private val bo1 = 0x41560855L
     private val ghosts = 0x415608FCL
+    private val bo2 = 0x415608C3L
 
     private fun message(title: Long, version: Int) = UpdateNeeds.message(title, "Title Update", version)
 
+    // ---- Black Ops II: title update 18 ----------------------------------------------
+
+    @Test
+    fun blackOpsTwoNamesItsUpdateAndIsNeverRefusedByTheNumber() {
+        val need = UpdateNeeds.need(bo2)!!
+        assertEquals(18, need.number)
+        assertEquals("tu00000002_00000000", need.files)
+        // The package's header says 2 (the disc's version) and base version 2: no number of the update, so the patch decides.
+        for (found in listOf(0, 2, 17, 18)) {
+            assertTrue("$found", UpdateNeeds.verdict(bo2, found) is UpdateNeeds.Verdict.Unverified)
+            assertNull(message(bo2, found))
+        }
+        val hint = UpdateNeeds.hint(bo2)!!
+        assertEquals(R.string.build_update_hint, hint.id)
+        assertEquals(listOf<Any>(18, "tu00000002_00000000"), hint.args)
+    }
 
     // ---- Black Ops III: title update 5 --------------------------------------------
 

@@ -102,6 +102,23 @@ GHOSTS = dict(xex="ghosts/tu0/default.xex", image="ghosts/tu0/default.pe", ppc="
 GHOSTSMP = dict(xex="ghosts/tu0/default_mp.xex", image="ghosts/tu0/default_mp.pe", ppc="ppc_ghosts_mp",
                 toml="config/GHOSTSMP.toml", tables="config/ghostsmp_switch_tables.toml", build="build-ghostsmp",
                 syms="config/ghostsmp_symbols.txt")
+# Call of Duty: Black Ops II's campaign (default.xex, default.pe) and its multiplayer
+# with Zombies (default_mp.xex, default_mp.pe: one executable for both modes), Treyarch's
+# T6 engine, the disc's executables (docs/BO2-BRINGUP.md).
+BO2 = dict(xex="bo2/tu0/default.xex", image="bo2/tu0/default.pe", ppc="ppc_bo2",
+           toml="config/BO2.toml", tables="config/bo2_switch_tables.toml", build="build-bo2",
+           syms="config/bo2_symbols.txt")
+BO2MP = dict(xex="bo2/tu0/default_mp.xex", image="bo2/tu0/default_mp.pe", ppc="ppc_bo2_mp",
+             toml="config/BO2MP.toml", tables="config/bo2mp_switch_tables.toml", build="build-bo2mp",
+             syms="config/bo2mp_symbols.txt")
+# And the same as title update 18 makes them (the update's default.xexp and default_mp.xexp applied to the
+# disc's executables, tools/xexpatch.cpp), which the update's fastfiles and the downloadable content need.
+BO2TU18 = dict(xex="bo2/tu18/default.xex", image="bo2/tu18/default.pe", ppc="ppc_bo2_tu18",
+               toml="config/BO2.tu18.toml", tables="config/bo2_switch_tables.tu18.toml", build="build-bo2tu18",
+               syms="config/bo2tu18_symbols.txt")
+BO2MPTU18 = dict(xex="bo2/tu18/default_mp.xex", image="bo2/tu18/default_mp.pe", ppc="ppc_bo2_mp_tu18",
+                 toml="config/BO2MP.tu18.toml", tables="config/bo2mp_switch_tables.tu18.toml", build="build-bo2mptu18",
+                 syms="config/bo2mptu18_symbols.txt")
 VERSIONS = ("tu6", "tu0")
 VERSION = os.environ.get("MW2_VERSION", "tu6")
 if VERSION not in VERSIONS:
@@ -131,6 +148,10 @@ TITLES["bo1mp"] = BO1MP
 TITLES["wawmp"] = WAWMP
 TITLES["ghosts"] = GHOSTS
 TITLES["ghostsmp"] = GHOSTSMP
+TITLES["bo2"] = BO2
+TITLES["bo2mp"] = BO2MP
+TITLES["bo2tu18"] = BO2TU18
+TITLES["bo2mptu18"] = BO2MPTU18
 
 NAME = os.environ.get("MW2_TITLE", "sp")
 if NAME not in TITLES:

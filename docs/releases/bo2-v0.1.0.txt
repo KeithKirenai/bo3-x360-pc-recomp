@@ -1,0 +1,18 @@
+Call of Duty: Black Ops II for Android v0.1.0
+
+The first release. The app builds the game on your device from your own Xbox 360 disc image (the region-free disc of 2012, no title update needed).
+
+New
+- Setup from the disc's .iso file. The game plays from the image where it is.
+- The campaign, multiplayer with the game's own bots, and Zombies from the app's own entry (TranZit).
+- Title update 18 and map packs from your own console: ADD DLC takes them and builds the updated game on the device.
+- Measured on game code built on an AYN Thor (5 min 38 s): the first campaign level at 96 FPS, Raid with six bots at 103 to 109 and TranZit at 104 to 111; 60 when held to 60. On a Retroid Pocket Flip 2 (built in 10 min): 56 to 59, close to its screen's 60.
+- Graphics presets, touch controls, field of view, Report a problem, updates.
+
+Known issues
+- A Skyth K56 (Mali-G57 MC1) builds it in 27 min and runs it at 8 to 10 FPS: too slow to play. Other Mali phones are untried.
+- No online play; System Link with a second player was not tried.
+- No level was played to its end; sound was not judged by ear.
+- Of the map packs only Hydro and Nuketown 2025 were played.
+
+Official downloads are only on GitHub Releases. Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision, Treyarch or Microsoft.

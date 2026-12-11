@@ -25,7 +25,7 @@
 #ifdef MW2_HAVE_XEX_PATCHER
 #include <xex_patcher.h>
 #endif
-#if defined(AW_TITLE_TU17) || defined(BO3_TITLE)
+#if defined(AW_TITLE_TU17) || defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
 #include "../kernel/kernel.h"
 #endif
 #ifdef MW2_ANDROID
@@ -149,13 +149,30 @@ namespace
     constexpr const char* kUpdateImageSha256 = "c30f6d88a19390dea7515442289d42188b866e327098eddede1785ec536c86f8";
 #elif defined(BO3_TITLE)
     constexpr const char* kUpdateImageSha256 = "1368d16af20790dd735b82edf700fdf2dfacdbb42f4755fc55f62938fd31d454";
+#elif defined(BO2_TITLE_TU18) && defined(BO2_TITLE_MP)
+    // Black Ops II's two executables as title update 18 makes them (docs/BO2-BRINGUP.md): the update's fastfiles
+    // and the downloadable content are for these alone; the disc's own refuse the update's fastfiles.
+    constexpr const char* kUpdateImageSha256 = "edc4b04b2eb536718af3bf6e25704527e8971be8ac5252bd4881bc146c90d609";
+#elif defined(BO2_TITLE_TU18)
+    constexpr const char* kUpdateImageSha256 = "a87f13b196f5170e48b925a9fa0ed707de488a143a625e04860e4d70ebf70813";
 #endif
 
-#if defined(AW_TITLE_TU17) || defined(BO3_TITLE)
+#if defined(AW_TITLE_TU17) || defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
 #define MW2_UPDATE_MADE_EXECUTABLE 1
     // The patch the update's package is asked for, and what the player is
     // told of it, by title.
-#if defined(BO3_TITLE)
+#if defined(BO2_TITLE_TU18)
+#if defined(BO2_TITLE_MP)
+    constexpr const char* kUpdatePatch = "default_mp.xexp";
+#else
+    constexpr const char* kUpdatePatch = "default.xexp";
+#endif
+    constexpr const char* kUpdateName = "title update 18";
+    constexpr const char* kUpdateMissing = "Black Ops II needs its title update 18, and no update package is in the dlc folder.";
+    constexpr const char* kUpdateUnfit =
+        "No title update in the dlc folder fits this disc: Black Ops II needs title update 18 as it was made"
+        " for your disc (copy Content\\0000000000000000\\415608C3\\000B0000 from the console the disc was played on).";
+#elif defined(BO3_TITLE)
 #if defined(BO3_TITLE_ZM)
     constexpr const char* kUpdatePatch = "default_zm.xexp";
 #else
@@ -896,7 +913,7 @@ namespace install
 #endif
     }
 
-#if (defined(AW_TITLE) || defined(BO3_TITLE)) && defined(MW2_HAVE_XEX_PATCHER)
+#if (defined(AW_TITLE) || defined(BO3_TITLE) || defined(BO2_TITLE)) && defined(MW2_HAVE_XEX_PATCHER)
     // The file the recompiler needs to build an update-made title's game
     // code on the device: what the runtime makes in memory at every start
     // (ApplyTitleUpdate), written out once. The patch is the one of the
@@ -908,7 +925,14 @@ namespace install
     {
         const std::string name = Utf8(to.filename());
         const std::string patchName = name + "p";
-#if defined(BO3_TITLE)
+#if defined(BO2_TITLE)
+        // The images title update 18's two patches make of the disc's executables
+        // (kUpdateImageSha256's, above, for each of the update's own builds).
+        const char* expected = name == "default_mp.xex"
+            ? "edc4b04b2eb536718af3bf6e25704527e8971be8ac5252bd4881bc146c90d609"
+            : "a87f13b196f5170e48b925a9fa0ed707de488a143a625e04860e4d70ebf70813";
+        const char* update = "title update 18";
+#elif defined(BO3_TITLE)
         const char* expected = name == "default_zm.xex"
             ? "c30f6d88a19390dea7515442289d42188b866e327098eddede1785ec536c86f8"
             : "1368d16af20790dd735b82edf700fdf2dfacdbb42f4755fc55f62938fd31d454";

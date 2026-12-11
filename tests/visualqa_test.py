@@ -628,6 +628,20 @@ class Scenarios(unittest.TestCase):
         self.assertFalse(device.RUN_PREFS["touchControls"])
         self.assertFalse(device.RUN_PREFS["showStats"])
 
+    def test_tranzit_is_judged_to_forty_seconds_of_play_and_knows_its_wall(self):
+        zombies = scenarios.named("bo2-zombies")
+        self.assertTrue(zombies.block_wall)
+        self.assertFalse(any(scenario.block_wall for scenario in scenarios.SUITE if scenario is not zombies))
+        # The Flip 2's run of 8 December: in play at 68.442 s; the player went down and the log was back in the
+        # System Link lobby at 115.878 s, with no world frame from 116.136 s to the end of the log.
+        tail = "[w] STALL: no world frame since 116.136 s; what every thread is doing follows"
+        log = log_of([(second, 57, 30) for second in range(69, 116)], tail)
+        log.in_play_at = 68.442
+        over = zombies.over_at(log)
+        self.assertAlmostEqual(over, 108.442)
+        self.assertEqual(log_checks(log).get("stall"), detectors.FAIL)
+        # What examine() exempts: the menus before the scenario's play and everything after the game is over.
+        self.assertNotIn("stall", log_checks(log, exempt=((0.0, zombies.play_from), (over, float("inf")))))
 
     def test_menu_steps_wait_for_screens_that_exist(self):
         for scenario in scenarios.SUITE:

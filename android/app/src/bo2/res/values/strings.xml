@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the bo2 flavour says in place of the MW2 app's wording: the
+         game's name, which game setup is told to build, the campaign's
+         entry without Special Ops, which this game does not have, and the
+         Zombies entry (Black Ops II's Zombies are its multiplayer's program
+         in another mode, which the launcher starts). Its game code is built
+         on the device only (setup.ps1 has no bo2), so a refused one is built
+         again there, never on a PC. -->
+    <string name="wordmark" translatable="false">BLACK OPS II</string>
+    <string name="wordmark_recompiled" translatable="false">BO2 RECOMPILED</string>
+    <string name="title_campaign">CAMPAIGN</string>
+    <string name="setup_command" translatable="false">setup\\setup.cmd -Game bo2</string>
+    <string name="game_code_refused">The game code on this device does not match this version of the app: %1$s.\n\nBuild it again on this device, from the app\'s main screen. Your game files and saves are kept.</string>
+    <string name="game_code_refused_build_here">The game code on this device was built for another version of the app and has to be built again: %1$s.\n\nChoose \"Build on this device\": it takes a few minutes, and your game files and saves are kept.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Zombies from your disc: TranZit. On a console the mode is under the main menu\'s Zombies entry; here this entry starts the multiplayer\'s program in its Zombies mode, and the game starts from its own menu (Local or System Link). Your campaign progress is not changed.</string>
+    <string name="disclaimer">UNOFFICIAL. NOT AFFILIATED WITH ACTIVISION, TREYARCH OR MICROSOFT.</string>
+    <!-- Title update 18: the disc plays on its own; the packs and the update's executables need the player's update package,
+         which is the file tu00000002_00000000 in the game's folder on the console's hard disk, in 000B0000. -->
+    <string name="dlc_update_missing">%1$d packages are here, but not the game\'s title update 18, which the map packs need: it is the file tu00000002_00000000 in the game\'s folder 000B0000 under Content\\0000000000000000 on the console\'s hard disk. Until it is added the game is the disc\'s version, without the map packs: the campaign, Multiplayer and Zombies play as before.</string>
+    <string name="dlc_ready">%1$d packages and the title update are here. The campaign, Multiplayer and Zombies now start as the updated game (title update 18), with the map packs\' multiplayer maps in the map list of a private match or System Link; remove the title update here to play the disc\'s version again.</string>
+    <string name="dlc_code_missing">%1$d packages and the title update are here, but not yet the game code of the updated game, which is built from your disc and your update: on this device with \"Build it now\" below (some minutes, in the background). Until then the game is the disc\'s version, without the map packs.</string>
+    <string name="dlc_building">%1$d packages and the title update are here, and the game code of the updated game is being built on this device: %2$s. You can leave this screen and play the disc\'s version meanwhile; the map packs are in the game once it is done.</string>
+    <string name="dlc_build_failed">%1$d packages and the title update are here, but the game code of the updated game could not be built: %2$s The game stays the disc\'s version.</string>
+</resources>

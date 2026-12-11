@@ -227,7 +227,7 @@ namespace
         }
         if (header.contentType == kTitleUpdate)
         {
-#if defined(AW_TITLE_TU17) || defined(BO3_TITLE)
+#if defined(AW_TITLE_TU17) || defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
             packages.updates.push_back(volume);
 #else
             LOGI("content: %s is a title update, whose files are for the executable it makes; this is the disc's",
@@ -585,7 +585,7 @@ namespace
 #endif
 }
 
-#if defined(AW_TITLE_TU17) || defined(BO3_TITLE)
+#if defined(AW_TITLE_TU17) || defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
 // The executable is made from the disc's and the update's patch before the
 // kernel starts (install.cpp), so the packages are looked for then, beside
 // the game folder it names. No disc image is mounted yet: this title is not
@@ -617,7 +617,7 @@ bool kernel::NextTitleUpdate(const fs::path& gameRoot)
 
 #endif
 
-#if defined(BO3_TITLE)
+#if defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
 // The title update's package as the drive `update:`, where the console has it
 // for a title whose update brings files besides the executable's patch. Black
 // Ops III's brings the menus' fastfiles and newer ones of the disc's own, and
@@ -853,7 +853,7 @@ PPC_FUNC(__imp__XamContentCreateEx)
         else LOGK("content: there is no downloadable content named %s (%s: asked to open it)", file.c_str(), drive.c_str());
         if (auto* d = GuestPtr<be32>(dispositionOut)) *d = 2u;      // XCONTENT_EXISTING
         uint32_t licence = volume ? volume->Header().licenceBits : 0u;
-#if defined(BO3_TITLE)
+#if defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
         // Treyarch's engine takes a licence of bit 0 alone for a trial: what
         // such a package holds counts only while the console is signed in to
         // Xbox Live (sub_826528F8 asks the session's network mode), and the

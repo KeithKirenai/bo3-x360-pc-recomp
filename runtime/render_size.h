@@ -19,7 +19,9 @@ namespace render
     };
 
     constexpr Size kConsoleFrame{ 1280, 720 };
-#if defined(BO3_TITLE)
+    // Black Ops II's too: its video configuration holds an 880x720 scene in a
+    // 1280x720 frame (docs/BO2-BRINGUP.md).
+#if defined(BO3_TITLE) || defined(BO2_TITLE)
     // Black Ops III's scene is as tall as its frame and 880 wide.
     constexpr Size kConsoleScene{ 880, 720 };
 #else

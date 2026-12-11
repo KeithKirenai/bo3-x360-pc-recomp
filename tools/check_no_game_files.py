@@ -25,6 +25,7 @@ FORBIDDEN_DIRS = {"mw2", "mw3", "cod4", "ppc", "ppc_mw3", "ppc_mw3_mp", "ppc_mp"
                   "ppc_cod4", "ppc_cod4_mp", "aw", "ppc_aw", "ppc_aw_mp", "bo3", "ppc_bo3", "ppc_bo3_zm",
                   "waw", "ppc_waw", "ppc_waw_mp", "bo1", "ppc_bo1", "ppc_bo1_mp",
                   "ghosts", "ppc_ghosts", "ppc_ghosts_mp"}
+FORBIDDEN_DIRS |= {"bo2", "ppc_bo2", "ppc_bo2_mp"}
 LFS_MAGIC = b"version https://git-lfs.github.com/spec/"
 # What is built is not committed, whatever it is called.
 BUILT_SUFFIXES = {".apk", ".aab"}
@@ -120,6 +121,10 @@ def self_test():
     assert violations(["ppc_aw_mp/ppc_config.h"], rh, sz)
     assert violations(["bo3/default.xex"], rh, sz)
     assert violations(["ppc_bo3_zm/ppc_recomp.0.cpp"], rh, sz)
+    assert violations(["bo2/tu0/notes.txt"], rh, sz)
+    assert violations(["ppc_bo2/ppc_recomp.0.cpp"], rh, sz)
+    assert violations(["ppc_bo2_mp/ppc_config.h"], rh, sz)
+    assert not violations(["config/BO2.toml", "docs/BO2-BRINGUP.md"], rh, sz)
     assert violations(["android/toolchain/build/out/lib/arm64-v8a/libllvm.so"], rh, sz)
     assert violations(["out/toolchain/recomp-toolchain.apk"], rh, sz)
     assert not violations(["docs/MW3-BUILD.md", "tools/title.py", "runtime/main.cpp",

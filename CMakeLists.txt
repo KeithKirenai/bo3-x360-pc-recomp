@@ -255,7 +255,7 @@ endif()
 # default_mp.xex (the multiplayer). Each is recompiled into its own tree by
 # build.sh (TITLE=sp|mp), and the runtime names the title's functions through
 # runtime/title.h, which this definition selects.
-set(MW2_TITLE "sp" CACHE STRING "Which executable to build: sp, mp, mw3, mw3mp, cod4, cod4mp, aw, awmp, awmp17, bo3, bo3zm, waw, wawmp, bo1, bo1mp, ghosts, or ghostsmp")
+set(MW2_TITLE "sp" CACHE STRING "Which executable to build: sp, mp, mw3, mw3mp, cod4, cod4mp, aw, awmp, awmp17, bo3, bo3zm, waw, wawmp, bo1, bo1mp, ghosts, ghostsmp, bo2, bo2mp, bo2tu18, or bo2mptu18")
 # Modern Warfare 3's two executables are titles of their own: mw3 is its
 # campaign (default.xex) and mw3mp its multiplayer (default_mp.xex,
 # docs/MW3-MP-BRINGUP.md). MW2_IS_MW3 is set for both.
@@ -283,6 +283,13 @@ set(MW2_TITLE "sp" CACHE STRING "Which executable to build: sp, mp, mw3, mw3mp, 
 # the sound and the content code match it function for function), so they are
 # built as Advanced Warfare's are, AW_TITLE and all, with MW2_IS_GHOSTS and
 # GHOSTS_TITLE (GHOSTS_TITLE_MP) for what is their own.
+# Black Ops II's are bo2 (default.xex: the campaign) and bo2mp (default_mp.xex: the
+# multiplayer and Zombies; docs/BO2-BRINGUP.md), the disc's, built the way Ghosts' are
+# beside Advanced Warfare's: Black Ops' engine is the one before this one's, so they
+# are built as Black Ops' are (MW2_IS_BO1, BO1_TITLE and BO1_TITLE_MP: the kernel's
+# rules, the memory layout, the audio callback) and MW2_IS_BO2 with BO2_TITLE
+# (BO2_TITLE_MP) says what is their own.
+set(MW2_IS_BO2 OFF)
 set(MW2_IS_MW3 OFF)
 set(MW2_IS_COD4 OFF)
 # A title brought up since takes the general set of the instructions the
@@ -395,8 +402,29 @@ elseif(MW2_TITLE STREQUAL "ghosts" OR MW2_TITLE STREQUAL "ghostsmp")
     else()
         set(MW2_PPC_DIR "${CMAKE_SOURCE_DIR}/ppc_ghosts")
     endif()
+elseif(MW2_TITLE STREQUAL "bo2" OR MW2_TITLE STREQUAL "bo2mp" OR MW2_TITLE STREQUAL "bo2tu18" OR MW2_TITLE STREQUAL "bo2mptu18")
+    set(MW2_IS_MW3 ON)
+    set(MW2_IS_BO1 ON)
+    set(MW2_IS_BO2 ON)
+    set(MW2_EXTRA_GENERAL ON)
+    if(NOT MW3_RECOMP_ONLY)
+        message(FATAL_ERROR "Black Ops II configures as Modern Warfare 3 does: -DMW3_RECOMP_ONLY=ON -DMW3_LINK_PROBE=ON")
+    endif()
+    add_compile_definitions(MW3_TITLE=1 BO1_TITLE=1 BO2_TITLE=1)
+    if(MW2_TITLE STREQUAL "bo2mptu18")
+        set(MW2_PPC_DIR "${CMAKE_SOURCE_DIR}/ppc_bo2_mp_tu18")
+        add_compile_definitions(BO1_TITLE_MP=1 BO2_TITLE_MP=1 BO2_TITLE_TU18=1)
+    elseif(MW2_TITLE STREQUAL "bo2tu18")
+        set(MW2_PPC_DIR "${CMAKE_SOURCE_DIR}/ppc_bo2_tu18")
+        add_compile_definitions(BO2_TITLE_TU18=1)
+    elseif(MW2_TITLE STREQUAL "bo2mp")
+        set(MW2_PPC_DIR "${CMAKE_SOURCE_DIR}/ppc_bo2_mp")
+        add_compile_definitions(BO1_TITLE_MP=1 BO2_TITLE_MP=1)
+    else()
+        set(MW2_PPC_DIR "${CMAKE_SOURCE_DIR}/ppc_bo2")
+    endif()
 else()
-    message(FATAL_ERROR "MW2_TITLE must be sp, mp, mw3, mw3mp, cod4, cod4mp, aw, awmp, awmp17, bo3, bo3zm, waw, wawmp, bo1, bo1mp, ghosts, or ghostsmp, not '${MW2_TITLE}'")
+    message(FATAL_ERROR "MW2_TITLE must be sp, mp, mw3, mw3mp, cod4, cod4mp, aw, awmp, awmp17, bo3, bo3zm, waw, wawmp, bo1, bo1mp, ghosts, ghostsmp, bo2, bo2mp, bo2tu18, or bo2mptu18, not '${MW2_TITLE}'")
 endif()
 if(MW2_EXTRA_GENERAL)
     add_compile_definitions(PPC_EXTRA_GENERAL=1)
@@ -734,7 +762,7 @@ if(ANDROID)
     # apply the update on the device after copying the disc.
     list(APPEND RUNTIME_SOURCES "${CMAKE_SOURCE_DIR}/launcher/package.cpp")
 endif()
-if(ANDROID OR MW2_TITLE STREQUAL "awmp17" OR MW2_IS_BO3)
+if(ANDROID OR MW2_TITLE STREQUAL "awmp17" OR MW2_IS_BO3 OR MW2_TITLE MATCHES "tu18$")
     # XenonRecomp's patcher, which turns the disc's executables into the
     # update's. Present when the tree was recompiled on this machine (build.sh
     # clones it); absent for a bare checkout, where TU6 apps report that the
@@ -759,6 +787,8 @@ if(ANDROID OR MW2_TITLE STREQUAL "awmp17" OR MW2_IS_BO3)
         # It makes its executable from the disc's and the update's patch at
         # every start (runtime/install/install.cpp).
         message(FATAL_ERROR "awmp17 needs XenonRecomp/ for its patcher (setup/setup.ps1 or android/fetch_deps.sh clones it)")
+    elseif(MW2_TITLE MATCHES "tu18$")
+        message(FATAL_ERROR "${MW2_TITLE} needs XenonRecomp/ for its patcher (setup/setup.ps1 or android/fetch_deps.sh clones it)")
     endif()
 endif()
 
@@ -883,6 +913,11 @@ if(MW2_IS_MW3)
         set(mw3_xex_dir "${CMAKE_SOURCE_DIR}/waw/tu0")
         set(mw3_xex_hash_SP "a2ab3112c97c6e41203e557cef8f30fe4e58aeee3dc77e6804a7426013a53954")
         set(mw3_xex_hash_MP "d0559721e86aabb9ca38720504719d36b4873827960a7efb0e87cc562d6abce9")
+    elseif(MW2_IS_BO2)
+        # the disc's executables, for the title update builds too: the update's patch is applied to them at every start
+        set(mw3_xex_dir "${CMAKE_SOURCE_DIR}/bo2/tu0")
+        set(mw3_xex_hash_SP "3b679d48bfee1d2fdd6fdb826bd30481607c45307fd74aaa949045182ab3b3f4")
+        set(mw3_xex_hash_MP "f6827cbbef86b18728097114f772f48961a84e4d67f3aa754df37c0284ee74f6")
     elseif(MW2_IS_BO1)
         set(mw3_xex_dir "${CMAKE_SOURCE_DIR}/bo1/tu0")
         set(mw3_xex_hash_SP "6027bd4fa4edc750fc60f544ef51feca766290f8a2785e91ebdda6368f281851")
@@ -1344,7 +1379,7 @@ endif()
 # Xbox 360 build of S1 (its instruction numbers; the built-in functions' are
 # runtime/aw_gsc_builtins.h).
 set(MW2_GSC_ENGINE "")
-if(MW2_IS_MW3 AND NOT MW2_IS_COD4 AND NOT MW2_IS_AW AND NOT MW2_IS_BO3 AND NOT MW2_IS_WAW AND NOT MW2_IS_BO1)
+if(MW2_IS_MW3 AND NOT MW2_IS_COD4 AND NOT MW2_IS_AW AND NOT MW2_IS_BO3 AND NOT MW2_IS_WAW AND NOT MW2_IS_BO1 AND NOT MW2_IS_BO2)
     set(MW2_GSC_ENGINE iw5_xb)
 elseif(MW2_TITLE STREQUAL "awmp17")
     set(MW2_GSC_ENGINE s1_xb)

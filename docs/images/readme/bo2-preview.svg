@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img"><title>BO2 Recompiled: Call of Duty: Black Ops II on Android, from your own disc</title>
+<!-- An original drawing: the app's own emblem (a ring, four ticks and two chevrons, android/app/src/bo2/res/drawable, tools/app_icons.py) on a dark field. No artwork, logo or picture of the game is in it. -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1A19"/><stop offset="1" stop-color="#0C0B0A"/></linearGradient>
+<radialGradient id="glow" cx="0.22" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF8A3D" stop-opacity="0.40"/><stop offset="0.5" stop-color="#FF8A3D" stop-opacity="0.10"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+<pattern id="scan" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="1" fill="#FFFFFF" opacity="0.035"/></pattern>
+</defs>
+<rect width="1280" height="440" fill="url(#bg)"/>
+<rect width="1280" height="440" fill="url(#glow)"/>
+<rect width="1280" height="440" fill="url(#scan)"/>
+<g transform="translate(282 220)">
+<circle r="118" fill="none" stroke="#FF8A3D" stroke-width="14"/>
+<circle r="150" fill="none" stroke="#FF8A3D" stroke-width="2" opacity="0.45" stroke-dasharray="4 14"/>
+<g fill="#FF8A3D"><rect x="-7" y="-140" width="14" height="40"/><rect x="-7" y="100" width="14" height="40"/><rect x="-140" y="-7" width="40" height="14"/><rect x="100" y="-7" width="40" height="14"/></g>
+<path d="M0,-58 L48,-24 V-6 L0,-40 L-48,-6 V-24 Z" fill="#F2EDE8"/>
+<path d="M0,-8 L48,26 V44 L0,10 L-48,44 V26 Z" fill="#F2EDE8"/>
+</g>
+<g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" fill="#F2EDE8">
+<text x="500" y="196" font-size="76" font-weight="800" letter-spacing="4">BO2 RECOMPILED</text>
+<rect x="502" y="222" width="180" height="6" fill="#FF8A3D"/>
+<text x="502" y="280" font-size="32" font-weight="600" fill="#D2CCC6">Call of Duty: Black Ops II on Android</text>
+<text x="502" y="326" font-size="22" fill="#A39C95">Campaign · Multiplayer with bots · Zombies · from your own disc</text>
+<text x="502" y="388" font-size="17" fill="#77706A" letter-spacing="2">UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH ACTIVISION, TREYARCH OR MICROSOFT</text>
+</g>
+<rect width="1280" height="440" fill="url(#vig)"/>
+</svg>

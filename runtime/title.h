@@ -69,7 +69,288 @@
 // Warfare 2's: the device's fields are where MW2's are. Every entry was found
 // in its own executables, by what the function does or by laying it beside
 // MW2's disc function (ppc_tu0/).
-#if defined(AW_TITLE) && defined(AW_TITLE_MP) && defined(AW_TITLE_TU17)
+// Call of Duty: Black Ops II (default.xex: the campaign; default_mp.xex: the multiplayer and Zombies, one
+// executable for both modes; Treyarch's T6 engine, built 24 September 2012 on XDK 2.0.21119; ppc_bo2/ and
+// ppc_bo2_mp/; docs/BO2-BRINGUP.md) comes first of all: BO2_TITLE (and BO2_TITLE_MP) beside MW3_TITLE, with
+// the general set of the recompiler's stepped-over instructions (PPC_EXTRA_GENERAL). Its D3D9 is the build
+// Ghosts' and Advanced Warfare's come from, within a year: the device has the present interval and the progress
+// block where theirs have them (14000, 11024), and the flip, the present and the arena wait are the same
+// functions; every entry says how it was found.
+#if defined(BO2_TITLE) && defined(BO2_TITLE_MP) && defined(BO2_TITLE_TU18)
+
+// The multiplayer and Zombies as title update 18 makes them (version 0.0.18.2: the update's default_mp.xexp
+// applied to the disc's default_mp.xex; ppc_bo2_mp_tu18/, config/BO2MP.tu18.toml; docs/BO2-BRINGUP.md, "Title
+// update 18"). Each entry is the disc's (the block below, where what each is for is written), found again in this
+// image by tools/map_bo2_tu18.py: the engine changed little in a year, and four functions in five are the same
+// instructions at other addresses. Com_Error is the one function with the most callers (734) that leaves by
+// longjmp (82919E50). The look and the field of view (below the engine's entries) are the disc's functions found
+// again, with the offsets read from their twins: the aim assist's are the disc's, the client's structure grew.
+#define MW2_TITLE_NAME  "BO2 multiplayer (title update 18)"
+#define T_ENTRY_POINT   0x827DB460u          // the XEX header's ENTRY_POINT
+
+#define T_Com_Error            8240C468
+#define T_Cbuf_AddText         824015E0
+#define T_D3D_Present          821715A8
+#define T_D3D_ArenaWait        82160360
+#define T_Image_FlushMove      82902230
+#define T_DEV_PresentInterval  14000u
+#define T_DEV_ProgressBlock    11024u
+
+// ---- the view turned by an angle (mouse_look.cpp) and the field of view (field_of_view.cpp) ----
+// The pad's one path to the view (found by its twin, 172 bytes, one caller) and the aim assist's states (4816
+// bytes a client, in use while the byte at +108 is set, the turn rate scale at +204: all as the disc's). The
+// field of view's functions are the disc's too (CG_ViewFov, and CG_CalcFov with its helper of 388 bytes in both
+// images, which only CG_CalcFov calls), but cg is bigger: its stride went from 0x85900 to 0x87700, the
+// sensitivity scale CG_CalcFov stores last from cg + 0x681AC to + 0x682F8, and the tangents and the angle it
+// stores before from + 0x4D7A4.. to + 0x4D8A4.. (each moved by the same 0x100).
+#define T_AimAssist_UpdateInput 821A15A0   // (input, output)
+#define T_DATA_AimStates          0x82AA0310u
+#define T_AIM_STATE_STRIDE        4816u
+#define T_AIM_STATE_ACTIVE        108u
+#define T_AIM_TURN_RATE_SCALE     204u
+#define T_DATA_AimAssistState     T_DATA_AimStates
+#define T_AIMASSIST_FOV_SCALE     T_AIM_TURN_RATE_SCALE
+#define T_CG_ViewFov           821AFC90
+#define T_CG_SetViewFov        821B00F8
+#define T_DATA_CgArray            0x82BBAE68u
+#define T_CG_STRIDE               0x87700u
+#define T_CG_ZOOM_SENSITIVITY     0x682F8u
+#define T_AimAssist_FovScale   8219F440
+
+#define T_DATA_TimeStampBundlePtr 0x820008B0u
+#define T_DATA_DebugMonitorPtr    0x82000A10u
+#define T_DATA_ModuleHandlePtr    0x820008ECu
+
+#define T_DATA_DeviceTable        0u
+#define T_DATA_ClientStates       0u
+#define T_CLIENT_STRIDE           0u
+#define T_CLIENT_VALID            0u
+#define T_CLIENT_ORIGIN           0u
+#define T_CLIENT_ANGLES           0u
+
+#elif defined(BO2_TITLE) && defined(BO2_TITLE_TU18)
+
+// The campaign as title update 18 makes it (default.xexp on default.xex; ppc_bo2_tu18/, config/BO2.tu18.toml).
+// Found again as the multiplayer's above: all by the functions' instructions.
+#define MW2_TITLE_NAME  "BO2 campaign (title update 18)"
+#define T_ENTRY_POINT   0x825C69B8u          // the XEX header's ENTRY_POINT
+
+#define T_Com_Error            8236C650
+#define T_Cbuf_AddText         82365B40
+#define T_D3D_Present          8259F518
+#define T_D3D_ArenaWait        8259A058
+#define T_Image_FlushMove      826D4230
+#define T_DEV_PresentInterval  14000u
+#define T_DEV_ProgressBlock    11024u
+
+// ---- the view turned by an angle (mouse_look.cpp) and the field of view (field_of_view.cpp) ----
+// The disc's functions found again by their twins, their offsets read from them: the aim assist's states and the
+// pad's axes are the disc's (4816 bytes a client, +108, +204, the axes at +8 and +20, the stick's rest at +4804),
+// the one pointer to cg moved and the sensitivity scale SetViewFov stores last went from cg + 0xB9A6C to
+// + 0xB9AAC (this SetViewFov is a smaller function than the disc's: the compiler laid the same stores out afresh).
+#define T_AimAssist_UpdateInput 8211B710   // (input, output)
+#define T_DATA_AimStates          0x82862410u
+#define T_AIM_STATE_STRIDE        4816u
+#define T_AIM_STATE_ACTIVE        108u
+#define T_AIM_TURN_RATE_SCALE     204u
+#define T_DATA_AimAssistState     T_DATA_AimStates
+#define T_AIMASSIST_FOV_SCALE     T_AIM_TURN_RATE_SCALE
+#define T_AimAssist_TurnByStick 82119EA0   // (input, output)
+#define T_AIM_INPUT_PITCH_AXIS    8u
+#define T_AIM_INPUT_YAW_AXIS      20u
+#define T_AIM_STICK_REST          4804u
+#define T_CG_ViewFov           82160D90
+#define T_CG_SetViewFov        82161160
+#define T_DATA_CgArray            0x83B2D838u
+#define T_CG_STRIDE               0u
+#define T_CG_ZOOM_SENSITIVITY     0xB9AACu
+#define T_AimAssist_FovScale   821195C0
+
+#define T_DATA_TimeStampBundlePtr 0x820007B8u
+#define T_DATA_DebugMonitorPtr    0x820008F0u
+#define T_DATA_ModuleHandlePtr    0x82000810u
+
+#define T_DATA_DeviceTable        0u
+#define T_DATA_ClientStates       0u
+#define T_CLIENT_STRIDE           0u
+#define T_CLIENT_VALID            0u
+#define T_CLIENT_ORIGIN           0u
+#define T_CLIENT_ANGLES           0u
+
+#elif defined(BO2_TITLE) && defined(BO2_TITLE_MP)
+
+#define MW2_TITLE_NAME  "BO2 multiplayer"
+#define T_ENTRY_POINT   0x8269D6F0u          // the XEX header's ENTRY_POINT
+
+// the engine
+// The function with the most callers (the one whose own error text names a task callback) that leaves by
+// longjmp (827D9790); the campaign's 823574D8 with 28 bytes more.
+#define T_Com_Error            8239E348
+// The campaign's 82350A20 word for word (272 bytes).
+#define T_Cbuf_AddText         82393F28
+
+// the D3D9 library (XDK 21119, the link-time-optimised build). The one caller of VdSwap, the campaign's
+// 8257E590 with 200 bytes more.
+#define T_D3D_Present          821211A0
+// The first of the four functions that read the progress block pointer at device+11024 as the campaign's
+// 825790D0 does (180 bytes: the size MW2's and Ghosts' arena wait have).
+#define T_D3D_ArenaWait        82110358
+// The streamed images' moves: the campaign's, at the multiplayer's address.
+#define T_Image_FlushMove      827C9910
+#define T_DEV_PresentInterval  14000u
+#define T_DEV_ProgressBlock    11024u
+
+// ---- the view turned by an angle (mouse_look.cpp) ----
+// AimAssist_UpdateGamePadInput: Black Ops' multiplayer function (its sub_82167BD8) instruction for instruction
+// but for the offsets, 172 bytes, and the one function of the executable that begins by copying its input's +4
+// and +16 to its output's +0 and +4. CL_GamepadMove (sub_82208118) is its one caller and the pad's one path to
+// the view's angles: it makes the input of the client's angles (the pitch at +0x2C8C and the yaw at +0x2C90 of
+// [82B1F75C] + client * 0x8A3D0), the stick's axes at +8 (pitch) and +20 (yaw), each with its limit after it,
+// and the local client at +44 (mouse_look.cpp's default), and stores the output's pitch (+0) and yaw (+4) back.
+// The aim assist's states are 4816 bytes a client from 82955300, in use while the byte at +108 is set; the word
+// at +204 is the pad's turn rate scale, tan(half the view's height) * 2.0929 (1 from the hip, less down a
+// sight), which the aim assist's update of a client's targets keeps (sub_8214BE30). The turn rates
+// (sub_8214C788, the campaign's T_AimAssist_TurnByStick) are not hooked, as in Black Ops' multiplayer.
+#define T_AimAssist_UpdateInput 8214DF50   // (input, output)
+#define T_DATA_AimStates          0x82955300u
+#define T_AIM_STATE_STRIDE        4816u
+#define T_AIM_STATE_ACTIVE        108u
+#define T_AIM_TURN_RATE_SCALE     204u
+#define T_DATA_AimAssistState     T_DATA_AimStates
+#define T_AIMASSIST_FOV_SCALE     T_AIM_TURN_RATE_SCALE
+
+// the kernel's data imports: the image's own import records, found by their (library, ordinal) words 0x000100AD,
+// 0x00010059 and 0x00010193, each present once
+#define T_DATA_TimeStampBundlePtr 0x820008C8u   // the KeTimeStampBundle import record
+#define T_DATA_DebugMonitorPtr    0x820009B8u   // the KeDebugMonitorData import record
+#define T_DATA_ModuleHandlePtr    0x82000834u   // the XexExecutableModuleHandle import record
+
+// ---- field of view (field_of_view.cpp) ----
+// Found from the settings' pointers, which sub_8218F568 stores as it registers them: cg_fov's at 82A71560,
+// cg_fovScale's at 82A71384, cg_fovMin's at 829D9A68.
+//   T_CG_ViewFov     (local client, ..): cg_fov, or the weapon's while aiming, a missile's or a vehicle's; times
+//                    cg_fovScale, never under cg_fovMin. The one reader of cg_fovScale (sub_8218F380 writes it).
+//   T_CG_SetViewFov  (local client, angle): Black Ops' CG_CalcFov with a helper between (sub_8215C468, which
+//                    asks T_CG_ViewFov when the angle is not above 0 and makes the two tangents). It keeps the
+//                    view's tangents at cg + 0x4D7A4 and + 0x4D7A8 and its angle at + 0x4D7B4 (the eye follows
+//                    at + 0x4D7B8 and the view's axis at + 0x4D7C8) and, at cg + 0x681AC, tan(angle / 2) /
+//                    tan(cg_fov / 2), the input's sensitivity scale; cg is [82A6FC94] + client * 0x85900.
+//   T_AimAssist_FovScale (local client, origin, angles, tan(half the width), tan(half the height)): Black Ops'
+//                    function with the offsets moved; it keeps tan(half the height) * 2.0929 at state + 204
+//                    when the state's byte at + 108 says it is in use (the states and the offsets are the
+//                    look's, above).
+#define T_CG_ViewFov           8215C188
+#define T_CG_SetViewFov        8215C5F0
+#define T_DATA_CgArray            0x82A6FC94u
+#define T_CG_STRIDE               0x85900u
+#define T_CG_ZOOM_SENSITIVITY     0x681ACu
+#define T_AimAssist_FovScale   8214BE30
+
+// Not derived for this title: the code that reads each of these checks for zero.
+#define T_DATA_DeviceTable        0u
+#define T_DATA_ClientStates       0u
+#define T_CLIENT_STRIDE           0u
+#define T_CLIENT_VALID            0u
+#define T_CLIENT_ORIGIN           0u
+#define T_CLIENT_ANGLES           0u
+
+#elif defined(BO2_TITLE)
+
+#define MW2_TITLE_NAME  "BO2 campaign"
+#define T_ENTRY_POINT   0x825A5A20u          // the XEX header's ENTRY_POINT
+
+// the engine
+// The function with the most callers (567; the one whose own error text names a task callback) that leaves by
+// longjmp (826CAAF0): (code, format, ...).
+#define T_Com_Error            823574D8
+// (localClientNum, text) as Black Ops' and Ghosts': the first sixteen instructions of Black Ops' with the
+// nearest of the whole function (ratio 0.89 of the kinds of instruction), 272 bytes, 74 callers.
+#define T_Cbuf_AddText         82350A20
+
+// the D3D9 library (XDK 21119). The one caller of VdSwap (7 callers), the instructions of Ghosts' present
+// and Black Ops' by kinds at 0.92.
+#define T_D3D_Present          8257E590
+// Black Ops' arena wait, word for word once the linker's words are masked (152 bytes); it reads the progress
+// block pointer at device+11024, as Ghosts' and Advanced Warfare's.
+#define T_D3D_ArenaWait        825790D0
+// The streamed images' moves (image_move.cpp), done by the GPU with a memory export: the one function with the
+// export's 0x4B021A01, (destination, source, size, flags) as Black Ops III's, whose flags it masks with 0x1F8 and
+// 8 for the striped second copy.
+#define T_Image_FlushMove      826BA690
+#define T_DEV_PresentInterval  14000u
+#define T_DEV_ProgressBlock    11024u
+
+// ---- the view turned by an angle (mouse_look.cpp) ----
+// AimAssist_UpdateGamePadInput: Black Ops' campaign function (its sub_82139268) with one call more, 252 bytes,
+// and the one function of the executable that begins by copying its input's +4 and +16 to its output's +0 and
+// +4. CL_GamepadMove (sub_821DC710) is its one caller and the pad's one path to the view's angles (there is no
+// second function for a turn by the stick alone, as Black Ops' campaign has): it makes the input of the
+// client's angles (the pitch at +0x1C90 and the yaw at +0x1C94 of [82908890]), the stick's axes at +8 (pitch)
+// and +20 (yaw), each with its limit after it, and the local client at +44 (mouse_look.cpp's default), and
+// stores the output's pitch (+0) and yaw (+4) back. The aim assist's states are 4816 bytes a client from
+// 82841E10, in use while the byte at +108 is set; the word at +204 is the pad's turn rate scale, tan(half the
+// view's height) * 2.0929 (1 from the hip, less down a sight), which the aim assist's update of a client's
+// targets keeps (sub_82108D88).
+// Its first call with (input, output) is the turn rates (sub_82109668, Black Ops' sub_82137E68 with the
+// offsets moved): the stick's two axes through the input graph, the slowdown near a target, the Sensitivity
+// option and the turn rate scale, kept as the rates at +216 and +220 of the state and added to the output over
+// the frame. A finger's turn is on the stick as well, for what a level turns by the usercmd's stick bytes and
+// not by the view (CL_GamepadMove writes them at +0x27 and +0x28), and this function is where the view is kept
+// from turning by that stick a second time, as in Black Ops' campaign.
+#define T_AimAssist_UpdateInput 8210AE90   // (input, output)
+#define T_DATA_AimStates          0x82841E10u
+#define T_AIM_STATE_STRIDE        4816u
+#define T_AIM_STATE_ACTIVE        108u
+#define T_AIM_TURN_RATE_SCALE     204u
+#define T_DATA_AimAssistState     T_DATA_AimStates
+#define T_AIMASSIST_FOV_SCALE     T_AIM_TURN_RATE_SCALE
+#define T_AimAssist_TurnByStick 82109668   // (input, output)
+#define T_AIM_INPUT_PITCH_AXIS    8u
+#define T_AIM_INPUT_YAW_AXIS      20u
+// The call after the turn rates is the campaign's alone (sub_82109918; Black Ops has none): while the player
+// is linked to something that centres the view (the flag words at +48 and +52 of the state), a stick that has
+// been at rest for aim_linkto_autorecenter_delay (0.1 s) has the view turned back to the link's centre at
+// aim_linkto_autorecenter_rate. The seconds the stick has been at rest are the float at +4804 of the state,
+// nought again whenever one of its two axes is past 0.05; a view that is being turned by an angle is not a
+// stick at rest, so the count is nought again whenever a turn is added (mouse_look.cpp).
+#define T_AIM_STICK_REST          4804u
+
+// the kernel's data imports: the import records
+#define T_DATA_TimeStampBundlePtr 0x820007ACu   // the KeTimeStampBundle import record
+#define T_DATA_DebugMonitorPtr    0x820008E4u   // the KeDebugMonitorData import record
+#define T_DATA_ModuleHandlePtr    0x82000804u   // the XexExecutableModuleHandle import record
+
+// ---- field of view (field_of_view.cpp) ----
+// Found from the settings' pointers, which sub_8242B5C8 stores as it registers them: cg_fov's at 83B12980,
+// cg_fovScale's at 83B12870, cg_fovMin's at 83A7FAD4.
+//   T_CG_ViewFov     (local client, ..): cg_fov, or the weapon's while aiming, a missile's (cg_missile_FOV) or
+//                    a vehicle's; times cg_fovScale, never under cg_fovMin. The one reader of cg_fovScale.
+//   T_CG_SetViewFov  (local client, angle): Black Ops' CG_CalcFov with a helper between (sub_82150070, which
+//                    asks T_CG_ViewFov when the angle is not above 0 and makes the two tangents). It keeps the
+//                    view's tangents at cg + 0x9DA44 and + 0x9DA48 and its angle at + 0x9DA54 (the eye follows
+//                    at + 0x9DA58 and the view's axis at + 0x9DA68) and, at cg + 0xB9A6C, tan(angle / 2) /
+//                    tan(cg_fov / 2), the input's sensitivity scale. The campaign has one cg, which the
+//                    pointer at 83B11488 names: no stride.
+//   T_AimAssist_FovScale (local client, origin, angles, tan(half the width), tan(half the height)): Black Ops'
+//                    function with the offsets moved; it keeps tan(half the height) * 2.0929 at state + 204
+//                    when the state's byte at + 108 says it is in use (the states and the offsets are the
+//                    look's, above).
+#define T_CG_ViewFov           8214FE00
+#define T_CG_SetViewFov        821501D0
+#define T_DATA_CgArray            0x83B11488u
+#define T_CG_STRIDE               0u
+#define T_CG_ZOOM_SENSITIVITY     0xB9A6Cu
+#define T_AimAssist_FovScale   82108D88
+
+// Not derived for this title: the code that reads each of these checks for zero.
+#define T_DATA_DeviceTable        0u
+#define T_DATA_ClientStates       0u
+#define T_CLIENT_STRIDE           0u
+#define T_CLIENT_VALID            0u
+#define T_CLIENT_ORIGIN           0u
+#define T_CLIENT_ANGLES           0u
+
+#elif defined(AW_TITLE) && defined(AW_TITLE_MP) && defined(AW_TITLE_TU17)
 
 // The multiplayer as title update 17 makes it (version 0.0.17.x, built in
 // August 2015; ppc_aw_mp_tu17/, config/AWMP.tu17.toml; docs/AW-BRINGUP.md,
@@ -3895,7 +4176,11 @@
 // service tells copies apart by; and the four letters that mark what this
 // build's copies send each other, so another title's copies on the same
 // network or relay are not heard.
-#if defined(BO3_TITLE)
+#if defined(BO2_TITLE)
+#define T_TITLE_ID             0x415608C3u
+#define T_NET_TAG              "BO2"
+#define T_NET_NAME             "bo2recomp"
+#elif defined(BO3_TITLE)
 #define T_TITLE_ID             0x4156091Du
 #define T_NET_TAG              "BO3"
 #define T_NET_NAME             "bo3recomp"
@@ -4014,7 +4299,13 @@
 // a second; with the polls and the yields sleeping they took 13 to 35%, the
 // processor was 77% busy and the chip's frame went from 58 ms to 54.5: 18.3
 // frames a second (the contest's entry c3, its own runs).
-#if defined(BO1_TITLE) && defined(__ANDROID__)
+// Black Ops II is built as Black Ops' variant (BO1_TITLE beside BO2_TITLE),
+// but its waits are its own engine's and were read and measured on no
+// device: it keeps every device's default in this and the two below, and
+// the switches named above try Black Ops' values on it.
+#if defined(BO2_TITLE)
+#define T_SMALL_POLL_YIELD     T_POLL_YIELD
+#elif defined(BO1_TITLE) && defined(__ANDROID__)
 #define T_SMALL_POLL_YIELD     2
 #else
 #define T_SMALL_POLL_YIELD     T_POLL_YIELD
@@ -4030,7 +4321,9 @@
 // thread in a match and 78% in the campaign's The Bog ("guest thread 3"),
 // on a phone that slows its fast cores and then its graphics chip as it
 // warms.
-#if (defined(BO1_TITLE) || defined(COD4_TITLE)) && defined(__ANDROID__)
+#if defined(BO2_TITLE)
+#define T_SMALL_YIELD_SLEEP_US T_YIELD_SLEEP_US
+#elif (defined(BO1_TITLE) || defined(COD4_TITLE)) && defined(__ANDROID__)
 #define T_SMALL_YIELD_SLEEP_US 100
 #else
 #define T_SMALL_YIELD_SLEEP_US T_YIELD_SLEEP_US
@@ -4049,7 +4342,9 @@
 // plain yield it always was, whatever this says. Black Ops III is not
 // among them: its yields sleep on every phone, and what its Sleep(0) loops
 // are has not been read.
-#if defined(BO1_TITLE) || defined(COD4_TITLE)
+#if defined(BO2_TITLE)
+#define T_SLEEP0_YIELDS        0
+#elif defined(BO1_TITLE) || defined(COD4_TITLE)
 #define T_SLEEP0_YIELDS        1
 #else
 #define T_SLEEP0_YIELDS        0
@@ -4076,6 +4371,9 @@
 // waits for: they were left ready to run and not run for a tenth of a
 // second at a time (docs/audio.md has what was measured). MW2_XMA_RAISE says
 // otherwise.
+#if defined(BO2_TITLE)
+#define T_XMA_KICK_RAISES      0
+#endif
 #ifndef T_XMA_KICK_RAISES
 #define T_XMA_KICK_RAISES      1
 #endif
@@ -4109,6 +4407,9 @@
 // build neither in as many runs (GateNextFlip, 9 December 2026): off until
 // each shipped title is measured with it. Off, a draw's path is the
 // published build's. MW2_INDEX_OFFSET=1 or 0 says otherwise for any title.
+#if defined(BO2_TITLE)
+#define T_INDEX_OFFSET         1
+#endif
 #ifndef T_INDEX_OFFSET
 #define T_INDEX_OFFSET         0
 #endif

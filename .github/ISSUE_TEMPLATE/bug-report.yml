@@ -28,6 +28,7 @@ body:
         - BO3 (Black Ops III)
         - BO1 (Black Ops)
         - Ghosts
+        - BO2 (Black Ops II)
     validations:
       required: true
   - type: input

@@ -347,6 +347,11 @@ static void TurnTheView(PPCContext& ctx, uint8_t* base, uint32_t input, uint32_t
         pitch += addedDown;
         PPC_STORE_U32(output + kOutputYaw, std::bit_cast<uint32_t>(yaw));
         PPC_STORE_U32(output + kOutputPitch, std::bit_cast<uint32_t>(pitch));
+#ifdef T_AIM_STICK_REST
+        // Black Ops II's campaign turns a linked player's view back to the link's centre once the stick has
+        // been at rest for a tenth of a second (title.h): a view that is being turned here is not at rest.
+        PPC_STORE_U32(T_DATA_AimAssistState + T_AIM_STICK_REST, 0);
+#endif
 #ifdef T_AIM_TURN_OWED
         {
             std::lock_guard lock(g.lock);

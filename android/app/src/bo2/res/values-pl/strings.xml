@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">KAMPANIA</string>
+    <string name="game_code_refused">Kod gry na tym urządzeniu nie pasuje do tej wersji aplikacji: %1$s.\n\nZbuduj go ponownie na tym urządzeniu z ekranu głównego aplikacji. Twoje pliki gry i zapisy zostaną zachowane.</string>
+    <string name="game_code_refused_build_here">Kod gry na tym urządzeniu został zbudowany dla innej wersji aplikacji i trzeba go zbudować ponownie: %1$s.\n\nWybierz \"Kompiluj na tym urządzeniu\": zajmie to kilka minut, a Twoje pliki gry i zapisy zostaną zachowane.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Zombie z twojej płyty: TranZit. Na konsoli tryb jest w pozycji Zombie w menu głównym; tutaj ta pozycja uruchamia program trybu wieloosobowego w trybie Zombie, a gra zaczyna się od własnego menu (Lokalnie lub System Link). Twoje postępy w kampanii się nie zmieniają.</string>
+    <string name="disclaimer">NIEOFICJALNE. NIEPOWIĄZANE Z ACTIVISION, TREYARCH ANI MICROSOFT.</string>
+    <string name="dlc_update_missing">Pakiety (%1$d) są na miejscu, ale brakuje aktualizacji 18 gry, której potrzebują pakiety map: to plik tu00000002_00000000 w folderze gry 000B0000 w Content\\0000000000000000 na dysku twardym konsoli. Dopóki jej nie dodasz, gra jest wersją z płyty, bez pakietów map: kampania, tryb wieloosobowy i Zombie działają jak dotąd.</string>
+    <string name="dlc_ready">Pakiety (%1$d) i aktualizacja gry są na miejscu. Kampania, tryb wieloosobowy i Zombie uruchamiają się teraz jako zaktualizowana gra (aktualizacja 18), z mapami wieloosobowymi z pakietów na liście map meczu prywatnego lub System Link; usuń tutaj aktualizację, aby znów grać w wersję z płyty.</string>
+    <string name="dlc_code_missing">Pakiety (%1$d) i aktualizacja gry są na miejscu, ale nie ma jeszcze kodu zaktualizowanej gry, który powstaje z twojej płyty i twojej aktualizacji: na tym urządzeniu przyciskiem \"Zbuduj teraz\" poniżej (kilka minut, w tle). Do tego czasu gra jest wersją z płyty, bez pakietów map.</string>
+    <string name="dlc_building">Pakiety (%1$d) i aktualizacja gry są na miejscu, a kod zaktualizowanej gry jest właśnie budowany na tym urządzeniu: %2$s. Możesz opuścić ten ekran i w międzyczasie grać w wersję z płyty; po zakończeniu pakiety map będą w grze.</string>
+    <string name="dlc_build_failed">Pakiety (%1$d) i aktualizacja gry są na miejscu, ale nie udało się zbudować kodu zaktualizowanej gry: %2$s Gra pozostaje wersją z płyty.</string>
+</resources>

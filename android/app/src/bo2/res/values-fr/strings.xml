@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">CAMPAGNE</string>
+    <string name="game_code_refused">Le code du jeu sur cet appareil ne correspond pas à cette version de l\'app : %1$s.\n\nRecréez-le sur cet appareil depuis l\'écran principal de l\'app. Vos fichiers du jeu et vos sauvegardes sont conservés.</string>
+    <string name="game_code_refused_build_here">Le code du jeu sur cet appareil a été créé pour une autre version de l\'app et doit être recréé : %1$s.\n\nChoisissez \"Compiler sur cet appareil\" : cela prend quelques minutes, et vos fichiers du jeu et vos sauvegardes sont conservés.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Les Zombies de votre disque : TranZit. Sur console, le mode se trouve dans l\'entrée Zombies du menu principal ; ici, cette entrée lance le programme du multijoueur dans son mode Zombies, et la partie commence depuis son propre menu (Local ou System Link). Votre progression dans la campagne n\'est pas modifiée.</string>
+    <string name="disclaimer">NON OFFICIEL. SANS LIEN AVEC ACTIVISION, TREYARCH OU MICROSOFT.</string>
+    <string name="dlc_update_missing">%1$d paquets sont présents, mais pas la mise à jour 18 du jeu, dont les packs de cartes ont besoin : c\'est le fichier tu00000002_00000000 du dossier 000B0000 du jeu sous Content\\0000000000000000, sur le disque dur de la console. Tant qu\'elle n\'est pas ajoutée, le jeu est la version du disque, sans les packs de cartes : la campagne, le multijoueur et les Zombies fonctionnent comme avant.</string>
+    <string name="dlc_ready">%1$d paquets et la mise à jour du titre sont présents. La campagne, le multijoueur et les Zombies démarrent maintenant comme le jeu mis à jour (mise à jour 18), avec les cartes multijoueur des packs dans la liste des cartes d\'une partie privée ou de System Link ; retirez ici la mise à jour pour rejouer à la version du disque.</string>
+    <string name="dlc_code_missing">%1$d paquets et la mise à jour du titre sont présents, mais pas encore le code du jeu mis à jour, qui est créé à partir de votre disque et de votre mise à jour : sur cet appareil avec \"Le compiler maintenant\" ci-dessous (quelques minutes, en arrière-plan). D\'ici là, le jeu est la version du disque, sans les packs de cartes.</string>
+    <string name="dlc_building">%1$d paquets et la mise à jour du titre sont présents, et le code du jeu mis à jour est en cours de compilation sur cet appareil : %2$s. Vous pouvez quitter cet écran et jouer à la version du disque en attendant ; les packs de cartes seront dans le jeu une fois terminé.</string>
+    <string name="dlc_build_failed">%1$d paquets et la mise à jour du titre sont présents, mais le code du jeu mis à jour n\'a pas pu être compilé : %2$s Le jeu reste la version du disque.</string>
+</resources>

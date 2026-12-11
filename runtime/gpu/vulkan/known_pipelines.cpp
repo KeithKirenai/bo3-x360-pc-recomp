@@ -14,7 +14,10 @@
 namespace
 {
     constexpr vk::known::Pipeline kList[] = {
-#if defined(BO1_TITLE) && defined(BO1_TITLE_MP)
+// Black Ops II is built as Black Ops' variant (BO1_TITLE beside BO2_TITLE): its programs are its own and
+// no list was made of them, so it has none.
+#if defined(BO2_TITLE)
+#elif defined(BO1_TITLE) && defined(BO1_TITLE_MP)
 #include "known_bo1mp.inc"
 #elif defined(BO1_TITLE)
 #include "known_bo1.inc"
@@ -41,7 +44,9 @@ std::span<const vk::known::Pipeline> vk::known::List() { return { kList, std::si
 
 vk::known::Title vk::known::ThisTitle()
 {
-#if defined(BO1_TITLE) && defined(BO1_TITLE_MP)
+#if defined(BO2_TITLE)
+    return Title::None;
+#elif defined(BO1_TITLE) && defined(BO1_TITLE_MP)
     return Title::BlackOpsMultiplayer;
 #elif defined(BO1_TITLE)
     return Title::BlackOps;

@@ -24,6 +24,7 @@ DISC_IMAGES = {
     "waw": ["Call of Duty - World at War (USA, Europe).iso", "waw.iso"],
     "bo1": ["Call of Duty - Black Ops (USA, Europe).iso", "bo1.iso"],
     "ghosts": ["Call of Duty - Ghosts (USA, Europe) (Disc 1) (Game Disc).iso", "ghosts.iso"],
+    "bo2": ["Call of Duty - Black Ops II (World).iso", "bo2.iso"],
 }
 
 # The folder in a phone's storage each game's test files are pushed to once: the owner's installed app and its
@@ -46,6 +47,9 @@ TEST_FILES = {
     # `default_mp.xex` of a set-up checkout) and the install disc's package
     # (`ghosts/install/content/.../00000002/*`), lent to the test app as Advanced Warfare's are.
     "ghosts": "/sdcard/Download/visualqa-ghosts",
+    # Black Ops II has no owner's app to read: the folder has its two executables (`bo2/tu0/default.xex`,
+    # `default_mp.xex`, as the disc has them) and no packages.
+    "bo2": "/sdcard/Download/visualqa-bo2",
 }
 
 # The devices the suite runs on: the name of each one's lock, and its serial.
@@ -393,6 +397,36 @@ SUITE = [
              "20:down,22:a,26:a,30:a,34:a,64:a,68:a,72:a,76:a,80:a,84:a,88:a,92:a", 110,
              "Ghosts, Extinction, Point of Contact: the town before the first drill", combat_from=110,
              options={"MW2_LAUNCH_DATA": "".join("%02x" % {3: 10, 905: 4, 981: 1}.get(at, 0) for at in range(1000))}),
+    # Black Ops II, as the measured runs started each part (Thor and Windows, 5 to 8 December 2026). The Start
+    # presses pass the title screen and a first run's screens, `devmap angola` loads Pyrrhic Victory, and the Start
+    # and A pairs skip what its opening shows; the player has the pad from about 200 s. A scripted attacker kills
+    # him about 70 s later whatever he does (`god` does not keep him), so the run ends before that. On Windows (8
+    # December, the merged executables, a busy PC) the campaign passed; the match and TranZit failed on `stall` (the
+    # match's main thread away 8 s at 158 s, TranZit's world frames 1 to 2 s apart four times, beside ring batches of
+    # 0.6 to 0.7 s) and `pop-in` (textures first read in most seconds of play, which is how this title streams):
+    # neither is judged yet; the phone's runs say which is the title's.
+    Scenario("bo2-campaign", "bo2", "CAMPAIGN", 262, "110:devmap angola",
+             "12:start,20:start,28:start,62:a,70:lx+:1.5,76:a,84:a,150:start,153:a,165:start,168:a,185:start,188:a,"
+             "200:start,203:a", 210,
+             "Black Ops II, Pyrrhic Victory: the convoy after the opening scene", combat_from=210),
+    # The app's Bots entry: Team Deathmatch on Raid with the title's own bots, in the match from its start; the A
+    # presses take the first class.
+    Scenario("bo2-bots", "bo2", "MULTIPLAYER", 200, "", "30:a,40:a,50:a,60:a", 75,
+             "Black Ops II, Raid: Team Deathmatch with six of the title's bots", combat_from=75,
+             options={"MW2_BOTS": "6", "MW2_CONTENT_LEVEL": "mp_raid"}),
+    # Zombies are the multiplayer in another mode, named in the launch data the app's Zombies entry gives
+    # (Title.bo2ZombiesLaunchData); TranZit is loaded from the console, alone. A player who only walks is downed
+    # within about a minute of the spawn, which ends the game: on the Retroid Pocket Flip 2 (8 December 2026) the
+    # log was back in the System Link lobby ("online: hosting", then a stall to the end of the log) 47.4 s after
+    # the level came into play in one run and 60.5 s in two more, so nothing is judged from 40 s of play. The bus
+    # depot has walls of glass blocks, 26 to 38 px a side where the walk passes them, the renderer's block size:
+    # the check counted them lattices in 1 to 18 frames at a time, the walls whole and steady in the pictures
+    # while the view turned and the player walked. Their blocks move with what is round them (`block_wall`).
+    Scenario("bo2-zombies", "bo2", "MULTIPLAYER", 160,
+             "40:makeLocalClientActive;42:set systemlink 1;44:set g_gametype zclassic;46:devmap zm_transit", "", 80,
+             "Black Ops II, TranZit: the bus depot to the player going down", combat_from=95, over_after=40,
+             block_wall=True,
+             options={"MW2_LAUNCH_DATA": "".join("%02x" % {3: 11, 860: 1}.get(at, 0) for at in range(1000))}),
     # Black Ops III is an app that is set up already (`--suffix` names it: its game code is built on the phone
     # from the disc and the map packs in minutes), run as it is. The zombies title is the app's MULTIPLAYER
     # entry and the multiplayer its CAMPAIGN. The menus are A through the lobby; a zombies map comes into play

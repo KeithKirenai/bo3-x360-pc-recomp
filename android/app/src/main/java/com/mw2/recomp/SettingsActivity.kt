@@ -226,6 +226,9 @@ class SettingsActivity : AppCompatActivity() {
         }
         // Everything unlocked, every game (UnlockSwitch, docs/unlocks.md).
         switch(R.id.unlock_everything, prefs.unlockEverything) { prefs.unlockEverything = it }
+        // Black Ops II: the runtime unlocks nothing of it (its title block in runtime/title.h names none of the
+        // unlock functions the switch works through), so the switch would do nothing there and is not shown.
+        if (Title.isBo2) findViewById<android.view.View>(R.id.unlocks_group).visibility = android.view.View.GONE
         if (hasMultiplayerTab && Title.isMw3) {
             findViewById<android.view.View>(R.id.mw3_multiplayer_group).visibility = android.view.View.VISIBLE
             findViewById<Button>(R.id.camo_packs).setOnClickListener { showCamoPacks() }

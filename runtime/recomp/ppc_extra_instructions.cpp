@@ -284,6 +284,115 @@ PPC_CROR(eq, lt, eq)
 PPC_CROR(eq, gt, eq)
 PPC_CRORC(eq, eq, lt)
 
+#if defined(BO2_TITLE)
+// Black Ops II (config/BO2.toml, config/BO2MP.toml): the kinds of the general set and these besides, the ones
+// Advanced Warfare's and Black Ops III's section below has in fewer forms (every form is here: the tool names
+// the title in GENERAL). The pack, nor and shift instructions are the VMX128 forms of its WMV decoder and
+// skinning code; the same functions as the other section's, written for any register standing for two operands.
+
+// Where guest memory starts (runtime/guest_memory.cpp): a hook is given registers and nothing else.
+extern "C" uint8_t* mw2_guest_base();
+
+// vpkuwus vD,vA,vB (and vpkuwus128): unsigned words to unsigned halfwords, saturated, vA's before vB's; the host's
+// pack takes its input as signed, so each word is brought under the limit first.
+void PpcVpkuwus(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b)
+{
+    const simde__m128i limit = simde_mm_set1_epi32(0xFFFF);
+    Store(d, simde_mm_packus_epi32(simde_mm_min_epu32(Load(b), limit), simde_mm_min_epu32(Load(a), limit)));
+}
+PPC_SHARED_FORMS(PpcVpkuwus, PPCVRegister)
+
+// vnor vD,vA,vB (vnor128): not (vA or vB); with one register for both it is "not".
+void PpcVnor(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b)
+{
+    Store(d, simde_mm_xor_si128(simde_mm_or_si128(Load(a), Load(b)), simde_mm_set1_epi32(-1)));
+}
+PPC_SHARED_FORMS(PpcVnor, PPCVRegister)
+
+// vcmpgtuw vD,vA,vB: all ones in each word where vA's is the greater, unsigned. The host compares signed words,
+// and an unsigned order is the signed one with each top bit turned over.
+void PpcVcmpgtuw(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b)
+{
+    const simde__m128i top = simde_mm_set1_epi32(int32_t(0x80000000u));
+    Store(d, simde_mm_cmpgt_epi32(simde_mm_xor_si128(Load(a), top), simde_mm_xor_si128(Load(b), top)));
+}
+PPC_SHARED_FORMS(PpcVcmpgtuw, PPCVRegister)
+
+// vsl vD,vA,vB: the whole of vA shifted left by the count in the last three bits of vB (0 to 7; the definition
+// wants every byte of vB to carry the same count and leaves the result open otherwise, so the last byte's is
+// used). The register's sixteen bytes in reverse are the vector as one number, low half first.
+void PpcVsl(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b)
+{
+    const unsigned count = b.u8[0] & 7;
+    const uint64_t low = a.u64[0], high = a.u64[1];
+    d.u64[1] = count ? (high << count) | (low >> (64 - count)) : high;
+    d.u64[0] = low << count;
+}
+PPC_SHARED_FORMS(PpcVsl, PPCVRegister)
+
+// vslo vD,vA,vB (vslo128): the whole of vA shifted left by whole bytes, the count (0 to 15) being bits 121 to 124
+// of vB, which the register keeps in its first byte (the definition leaves the result open unless every byte of
+// vB agrees). The same number as vsl's, low half first.
+void PpcVslo(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b)
+{
+    const unsigned count = ((b.u8[0] >> 3) & 0xF) * 8;
+    const uint64_t low = a.u64[0], high = a.u64[1];
+    if (count == 0)
+    {
+        d.u64[0] = low;
+        d.u64[1] = high;
+    }
+    else if (count < 64)
+    {
+        d.u64[1] = (high << count) | (low >> (64 - count));
+        d.u64[0] = low << count;
+    }
+    else
+    {
+        d.u64[1] = low << (count - 64);
+        d.u64[0] = 0;
+    }
+}
+PPC_SHARED_FORMS(PpcVslo, PPCVRegister)
+
+// vpkuwum vD,vA,vB (vpkuwum128): the low halfword of each word, vA's before vB's; the saturating pack of the same
+// words once their top halves are cleared, as vpkuwus above has it.
+void PpcVpkuwum(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b)
+{
+    const simde__m128i low = simde_mm_set1_epi32(0xFFFF);
+    Store(d, simde_mm_packus_epi32(simde_mm_and_si128(Load(b), low), simde_mm_and_si128(Load(a), low)));
+}
+PPC_SHARED_FORMS(PpcVpkuwum, PPCVRegister)
+
+// vminuh and vmaxuh vD,vA,vB: of each pair of unsigned halfwords.
+void PpcVminuh(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b) { Store(d, simde_mm_min_epu16(Load(a), Load(b))); }
+void PpcVmaxuh(PPCVRegister& d, PPCVRegister& a, PPCVRegister& b) { Store(d, simde_mm_max_epu16(Load(a), Load(b))); }
+PPC_SHARED_FORMS(PpcVminuh, PPCVRegister)
+PPC_SHARED_FORMS(PpcVmaxuh, PPCVRegister)
+
+// stvebx vS,0,rB: the one byte of vS that lies where rB points within its sixteen, to that address. A register
+// keeps the vector's bytes in reverse.
+void PpcStvebx(PPCVRegister& s, PPCRegister& b)
+{
+    mw2_guest_base()[b.u32] = s.u8[15 - (b.u32 & 0xF)];
+}
+
+// stvebx vS,rA,rB: the same at rA + rB, and with one register for both address registers.
+void PpcStvebxIndexed(PPCVRegister& s, PPCRegister& a, PPCRegister& b)
+{
+    const uint32_t address = a.u32 + b.u32;
+    mw2_guest_base()[address] = s.u8[15 - (address & 0xF)];
+}
+void PpcStvebxIndexed_abb(PPCVRegister& s, PPCRegister& a) { PpcStvebxIndexed(s, a, a); }
+
+// lvehx vD,0,rB: the halfword at rB into its place in vD, the rest undefined. As the recompiler does for lvewx,
+// the whole aligned vector is loaded.
+void PpcLvehx(PPCVRegister& d, PPCRegister& b)
+{
+    Store(d, simde_mm_shuffle_epi8(simde_mm_load_si128((const simde__m128i*)(mw2_guest_base() + (b.u32 & ~0xFu))),
+                                   simde_mm_load_si128((const simde__m128i*)VectorMaskL)));
+}
+#endif
 
 #elif defined(AW_TITLE) || defined(BO3_TITLE) || defined(BO1_TITLE)
 // (Black Ops uses three of them: lvehx, bdnzt and vaddsws; config/BO1.toml.)

@@ -330,7 +330,7 @@ void kernel::Initialise(const std::filesystem::path& gameRoot, const std::vector
     g_gameRoot = gameRoot;
     LOGI("game root: %s%s", gameRoot.string().c_str(),
          std::filesystem::exists(gameRoot) ? "" : "  (does not exist)");
-#if defined(AW_TITLE_TU17) || defined(BO3_TITLE)
+#if defined(AW_TITLE_TU17) || defined(BO3_TITLE) || defined(BO2_TITLE_TU18)
     MountTitleUpdate();
 #endif
 }

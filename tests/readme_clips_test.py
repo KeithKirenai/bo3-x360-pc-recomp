@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LIMITS = json.loads((ROOT / "tools/readme_clips/limits.json").read_text())  # the one table, check_clip.py reads it too
 WIDTH, HEIGHT, FPS = 960, 540, 30
-GAMES = ["mw3", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts"]
+GAMES = ["mw3", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts", "bo2"]
 README = {"mw3": "README.md", **{game: f"README-{game.upper()}.md" for game in GAMES if game != "mw3"}}
 # The boxes that hold others, with the bytes of a full box's version and flags that come before its children.
 CONTAINERS = {b"moov": 0, b"trak": 0, b"edts": 0, b"mdia": 0, b"minf": 0, b"stbl": 0, b"meta": 4, b"iprp": 0, b"ipco": 0}

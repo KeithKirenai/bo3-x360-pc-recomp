@@ -29,7 +29,7 @@ import urllib.request
 from pathlib import Path
 
 OWNER = "yassinsolim"
-GAMES = ("mw3", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts")
+GAMES = ("mw3", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts", "bo2")
 DISCORD = "https://yassin.app/discord"  # forwards to the server's invite
 SECRET = "DISCORD_RELEASES_WEBHOOK"
 HEADLINES = 5
@@ -113,8 +113,9 @@ def webhook(path):
     return address
 
 
-def send(address, text):
-    body = json.dumps({"content": text, "allowed_mentions": {"parse": []}}).encode()
+def send(address, text, everyone=False):
+    parse = ["everyone"] if everyone else []
+    body = json.dumps({"content": text, "allowed_mentions": {"parse": parse}}).encode()
     request = urllib.request.Request(address, data=body, method="POST", headers={
         "Content-Type": "application/json", "User-Agent": USER_AGENT})
     try:
@@ -125,16 +126,18 @@ def send(address, text):
         raise Refused(f"Discord could not be reached: {error.reason}") from None
 
 
-def announce(repo, tag, dry_run, webhook_file=None):
+def announce(repo, tag, dry_run, webhook_file=None, everyone=False):
     release = github(f"repos/{repo}/releases/tags/{tag}" if tag else f"repos/{repo}/releases/latest")
     if release["draft"] or release["prerelease"]:
         raise Refused(f"{repo} {release['tag_name']} is a draft or a pre-release: not announced")
     text = message(game_title(release), release["tag_name"], release.get("body") or "", release["html_url"])
+    if everyone:
+        text = "@everyone\n\n" + text
     if dry_run:
         print(text)
         print(f"\n[dry run: {len(text)} characters, nothing sent]")
         return text
-    send(webhook(webhook_file), text)
+    send(webhook(webhook_file), text, everyone)
     print(f"announced {repo} {release['tag_name']}")
     return text
 
@@ -145,12 +148,13 @@ def main():
     parser.add_argument("--repo", help="OWNER/NAME of the public repository, instead of --game")
     parser.add_argument("--tag", help="the release's tag; the latest published release when not given")
     parser.add_argument("--dry-run", action="store_true", help="print the message, send nothing")
+    parser.add_argument("--everyone", action="store_true", help="ping @everyone in the channel (the message starts with @everyone)")
     parser.add_argument("--webhook-file", help=f"a file holding the webhook, instead of {SECRET}")
     args = parser.parse_args()
     try:
         if bool(args.game) == bool(args.repo):
             raise Refused("give --game or --repo")
-        announce(args.repo or f"{OWNER}/{args.game}-recomp", args.tag, args.dry_run, args.webhook_file)
+        announce(args.repo or f"{OWNER}/{args.game}-recomp", args.tag, args.dry_run, args.webhook_file, args.everyone)
     except Refused as refused:
         print(f"REFUSED: {refused}", file=sys.stderr)
         return 1

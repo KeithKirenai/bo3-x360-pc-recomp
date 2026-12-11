@@ -40,6 +40,10 @@ RECIPES = {
     "ghosts": (150, "24:set ui_autoContinue 1;25:devmap prologue", TO_LEVEL, "CAMPAIGN", 88),
     # the flyover is at 72 s of this run; a second run with --inputs "...,66:a,76:a" skips the character film (the alley, from 84 s)
     "bo3": (175, "", "20:a,28:a,36:a,46:a,56:a,66:a", "MULTIPLAYER", 170),
+    # Pyrrhic Victory: the convoy after the opening scene - the scenario's own run (devmap angola at 110 s),
+    # recorded 11 December 2026 for the README clip (the session note in tools/readme_clips/README.md).
+    # Recording 175 s, under screenrecord's 180 s cap: the convoy is in play from ~150 s, so the clip's window fits.
+    "bo2": (262, "110:devmap angola", "12:start,20:start,28:start,62:a,70:lx+:1.5,76:a,84:a,150:start,153:a,165:start,168:a,185:start,188:a,200:start,203:a", "CAMPAIGN", 175),
 }
 
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">KAMPAGNE</string>
+    <string name="game_code_refused">Der Spielcode auf diesem Gerät passt nicht zu dieser App-Version: %1$s.\n\nErstelle ihn auf diesem Gerät neu, über den Startbildschirm der App. Deine Spieldateien und Spielstände bleiben erhalten.</string>
+    <string name="game_code_refused_build_here">Der Spielcode auf diesem Gerät wurde für eine andere Version der App erstellt und muss neu erstellt werden: %1$s.\n\nWähle \"Auf diesem Gerät bauen\": Das dauert ein paar Minuten, und deine Spieldateien und Spielstände bleiben erhalten.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Zombies von deiner Disc: TranZit. Auf einer Konsole steht der Modus im Hauptmenü unter Zombies; hier startet dieser Eintrag das Programm des Mehrspielers in seinem Zombies-Modus, und das Spiel beginnt in seinem eigenen Menü (Lokal oder System Link). Dein Kampagnenfortschritt bleibt unverändert.</string>
+    <string name="disclaimer">INOFFIZIELL. KEINE VERBINDUNG ZU ACTIVISION, TREYARCH ODER MICROSOFT.</string>
+    <string name="dlc_update_missing">%1$d Pakete sind vorhanden, aber nicht das Titel-Update 18 des Spiels, das die Kartenpakete brauchen: Es ist die Datei tu00000002_00000000 im Ordner 000B0000 des Spiels unter Content\\0000000000000000 auf der Festplatte der Konsole. Bis es hinzugefügt ist, ist das Spiel die Version der Disc, ohne die Kartenpakete: Kampagne, Mehrspieler und Zombies laufen wie bisher.</string>
+    <string name="dlc_ready">%1$d Pakete und das Titel-Update sind vorhanden. Kampagne, Mehrspieler und Zombies starten jetzt als aktualisiertes Spiel (Titel-Update 18), mit den Mehrspielerkarten der Kartenpakete in der Kartenliste eines privaten Spiels oder von System Link. Entferne das Titel-Update hier, um wieder die Version der Disc zu spielen.</string>
+    <string name="dlc_code_missing">%1$d Pakete und das Titel-Update sind vorhanden, aber noch nicht der Spielcode des aktualisierten Spiels, der aus deiner Disc und deinem Update erstellt wird: auf diesem Gerät mit \"Jetzt erstellen\" unten (einige Minuten, im Hintergrund). Bis dahin ist das Spiel die Version der Disc, ohne die Kartenpakete.</string>
+    <string name="dlc_building">%1$d Pakete und das Titel-Update sind vorhanden, und der Spielcode des aktualisierten Spiels wird gerade auf diesem Gerät erstellt: %2$s. Du kannst diesen Bildschirm verlassen und in der Zwischenzeit die Version der Disc spielen. Sobald es fertig ist, sind die Kartenpakete im Spiel.</string>
+    <string name="dlc_build_failed">%1$d Pakete und das Titel-Update sind vorhanden, aber der Spielcode des aktualisierten Spiels konnte nicht erstellt werden: %2$s Das Spiel bleibt die Version der Disc.</string>
+</resources>

@@ -464,6 +464,105 @@ KNOWN = (
            .XBLD      84880000 00000130 93b741172652dcf8
            .reloc     84880200 0004FE00 451074c4c35e8e43
 """),
+    # Black Ops II: the disc's two (the region-free pressing, version 2) and title update 18's two as the app makes them
+    # (the disc's patched by default.xexp and default_mp.xexp; docs/BO2-BRINGUP.md).
+    _row("bo2", 0x415608C3, "default.xex", "disc", "05C7492A", 2, 2,
+         "3b679d48bfee1d2fdd6fdb826bd30481607c45307fd74aaa949045182ab3b3f4",
+         "f8a76adac0aa7ca59a1a68215b704ce0e8196c7d2664c49c6507e14cec6c1468",
+         """
+           (headers)  82000000 00000600 e918c2453973094a
+           .rdata     82000600 000CA570 d7fc8e39c07c7f72
+           .pdata     820CAC00 00021D80 289f121506f7830a
+           BINKCONS   820ECA00 000029C0 06afd5530e2f1324
+           RADCONST   820EF400 00000044 b05a446fbaad9538
+           .text      820F0000 005FBAEC 7c489360da4103ec  code
+           .interpr   826EBC00 00006710 55a46be23d44246f  code
+           BINK       826F2400 000101D0 00c3bfee0d1ba8c2  code
+           RADCODE    82702600 00000AF4 773f793fdfe770ca  code
+           BINKBSS    82710000 00005B28 cd6a08bc9a8f5f8a  zeros
+           .data      82715C00 01CD3078 9ca4640f4874cf27
+           .tls       843E8E00 00001A71 79a4ceec8a3994f4
+           .XBMOVIE   843EAA00 0000000C 2a44b8f1c527ae2c
+           BINKDATA   843EAC00 00002B60 b8bbc1d0dc616c9d
+           RADDATA    843ED800 00000024 3b3704cbeeba3e1a
+           .XEXID     843EDA00 00000004 df3f619804a92fdb  zeros
+           .idata     843F0000 00000498 fc30e08ab80793e0
+           .XBLD      84400000 00000100 92a5979a4d90eb35
+           .reloc     84400200 0006FE00 462d428ee09e3022
+"""),
+    _row("bo2mp", 0x415608C3, "default_mp.xex", "disc", "05C7492A", 2, 2,
+         "f6827cbbef86b18728097114f772f48961a84e4d67f3aa754df37c0284ee74f6",
+         "4579e1f1170f7468d90313cef9a70423f859c6586264107a4855e3cb3579fffb",
+         """
+           (headers)  82000000 00000600 db4440a715a77e58
+           .rdata     82000600 000E1698 445ccc9f858f31a9
+           .pdata     820E1E00 00027DD0 dce52f399970f18f
+           BINKCONS   82109C00 000029C0 06afd5530e2f1324
+           RADCONST   8210C600 00000044 b05a446fbaad9538
+           .text      82110000 006EC994 18c9deb743aedd48  code
+           .interpr   827FCA00 00006710 7757af0d9614860d  code
+           BINK       82803200 000101D0 3cd1281bc50173f5  code
+           RADCODE    82813400 00000AF4 ecd334ad1279844d  code
+           BINKBSS    82820000 00005B28 cd6a08bc9a8f5f8a  zeros
+           .data      82825C00 020F81B8 15cc2527b2807b52
+           .tls       8491DE00 00001A75 aa14812a44b20a3a
+           .XBMOVIE   8491FA00 0000000C 2a44b8f1c527ae2c
+           BINKDATA   8491FC00 00002B60 b8bbc1d0dc616c9d
+           RADDATA    84922800 00000024 3b3704cbeeba3e1a
+           .XEXID     84922A00 00000004 df3f619804a92fdb  zeros
+           .idata     84930000 00000590 69a2253e5d1f7ada
+           .XBLD      84940000 00000130 d85d213daa886ea0
+           .reloc     84940200 0006FE00 462d428ee09e3022
+"""),
+    _row("bo2tu18", 0x415608C3, "default.xex", "update", "05C7492A", 4610, 4610,
+         "d849dd55a4fa1d561b2851e8e7f54cf94ddbbbb4566d341b3e94a3cc384eb89e",
+         "a87f13b196f5170e48b925a9fa0ed707de488a143a625e04860e4d70ebf70813",
+         """
+           (headers)  82000000 00000600 e03f048c2088ea3a
+           .rdata     82000600 000CDBA8 67a3d413a00312d3
+           .pdata     820CE200 00022260 ed846b2d69dd3c1d
+           BINKCONS   820F0600 000029C0 06afd5530e2f1324
+           RADCONST   820F3000 00000044 b05a446fbaad9538
+           .text      82100000 0060D8B4 1560e778901a42ab  code
+           .interpr   8270DA00 00006744 e083955bf73e9f7f  code
+           BINK       82714200 000101D0 24843dc32d45ea2c  code
+           RADCODE    82724400 00000AF4 bb05074242421b7d  code
+           BINKBSS    82730000 00005B28 cd6a08bc9a8f5f8a  zeros
+           .data      82735C00 01CE3278 e77240f6ec0ceea7
+           .tls       84419000 00001A81 ac6eca33d8d5db9e
+           .XBMOVIE   8441AC00 0000000C 2a44b8f1c527ae2c
+           BINKDATA   8441AE00 00002B60 b8bbc1d0dc616c9d
+           RADDATA    8441DA00 00000024 3b3704cbeeba3e1a
+           .XEXID     8441DC00 00000004 bc3817c13bc4e6f1
+           .idata     84420000 000004A4 65efc74945c07176
+           .XBLD      84430000 00000100 99808f7f6c2e6053
+           .reloc     84430200 0007394C 512ddb0c6289dff7
+"""),
+    _row("bo2mptu18", 0x415608C3, "default_mp.xex", "update", "05C7492A", 4610, 4610,
+         "cb5021562b4ce6fb64d66b3e7bc2cf0e68b02288a4268bd32177228e4781c17a",
+         "edc4b04b2eb536718af3bf6e25704527e8971be8ac5252bd4881bc146c90d609",
+         """
+           (headers)  82000000 00000600 cb7d1e65ff47ab36
+           .rdata     82000600 00122A68 958cb96a8df26be5
+           .pdata     82123200 0002CAC8 a376c30b570783b6
+           BINKCONS   8214FE00 000029C0 06afd5530e2f1324
+           RADCONST   82152800 00000044 b05a446fbaad9538
+           .text      82160000 007DEB24 b2eb655eb1143cbb  code
+           .interpr   8293EC00 00006744 a4d1672e3d8a4ff4  code
+           BINK       82945400 000101D0 7d05c60e0d97c55a  code
+           RADCODE    82955600 00000AF4 bb774154aadc1bd5  code
+           BINKBSS    82960000 00005B28 cd6a08bc9a8f5f8a  zeros
+           .data      82965C00 02292BD8 6b2479ffded2da25
+           .tls       84BF8800 00001A85 5df3b3ecd28a0c60
+           .NSPCH     84BFA400 00000004 e26d7d45180282f6
+           .XBMOVIE   84BFA600 0000000C 2a44b8f1c527ae2c
+           BINKDATA   84BFA800 00002B60 b8bbc1d0dc616c9d
+           RADDATA    84BFD400 00000024 3b3704cbeeba3e1a
+           .XEXID     84BFD600 00000004 df3f619804a92fdb  zeros
+           .idata     84C00000 0000065C 1cb762ddcbe42972
+           .XBLD      84C10000 00000160 22b6eb87df9307b0
+           .reloc     84C10200 00096880 bbc12202283d87d0
+"""),
     _row("aw", 0x41560914, "default.xex", "other", "4469A909", 7, 7,
          "740982a86be39bda897dc22a1f8d0706e877b3568d6d7912a9115fac82741eb2",
          "5e7eb6bf604b60eb0a3cfaae2ac71819af6fc22badfac1f5387fcacff4310781",
@@ -538,6 +637,7 @@ TITLES = {
     0x41560914: "Call of Duty: Advanced Warfare",
     0x4156091D: "Call of Duty: Black Ops III",
     0x415608FC: "Call of Duty: Ghosts",
+    0x415608C3: "Call of Duty: Black Ops II",
 }
 
 KINDS = {

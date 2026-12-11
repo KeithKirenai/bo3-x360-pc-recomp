@@ -211,7 +211,7 @@ DECODERS = {
 # have it, by MW2_TITLE, and its functions, each of them there in every form.
 # A title brought up since is named here and takes these in place of the
 # table above, whose functions are the forms the earlier titles have.
-GENERAL = set()
+GENERAL = {"bo2", "bo2mp", "bo2tu18", "bo2mptu18"}
 GENERAL_DECODERS = {
     "vmaxsh": vector("PpcVmaxsh"), "vminsh": vector("PpcVminsh"), "vandc": vector("PpcVandc"),
     "vaddsbs": vector("PpcVaddsbs"), "vsubsbs": vector("PpcVsubsbs"), "vsububm": vector("PpcVsububm"),

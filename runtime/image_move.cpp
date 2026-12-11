@@ -160,7 +160,7 @@ namespace
         const uint64_t frame = gpu::FrameCount();
         const auto constant = [](uint32_t address)
         { return 0x40000000u | (kernel::ToPhysical(address) >> 2); };
-#ifdef BO3_TITLE
+#if defined(BO3_TITLE) || defined(BO2_TITLE)
         if (flags & 0x1F8)
         {
             const uint32_t most = flags & 8 ? 4096 : 8192;

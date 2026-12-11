@@ -38,6 +38,16 @@ namespace
     // A server has eighteen slots; Combat Training plays six a side.
     constexpr int kMostBots = 11;
     constexpr const char* kSkills[4] = { "Recruit", "Regular", "Hardened", "Veteran" };
+    // The map a match is on when the launcher names none: Black Ops' Nuketown,
+    // or a map of the disc that Black Ops II has.
+    const char* DefaultLevel()
+    {
+#if defined(BO2_TITLE_MP)
+        return "mp_raid";
+#else
+        return "mp_nuked";
+#endif
+    }
 
     struct Settings
     {
@@ -56,7 +66,7 @@ namespace
             level = text ? text : "";
             if (level.empty() || !std::all_of(level.begin(), level.end(),
                                               [](char c) { return std::isalnum(uint8_t(c)) || c == '_'; }))
-                level = "mp_nuked";
+                level = DefaultLevel();
             if (count > 0)
                 LOGI("bots: MW2_BOTS: a match on %s with %d of the title's bots, %s, %s", level.c_str(), count,
                      kSkills[skill], against ? "against the host's team" : "filling both teams");

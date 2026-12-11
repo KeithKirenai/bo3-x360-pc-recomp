@@ -100,6 +100,14 @@ class ConsoleBoxTest {
         assertEquals(listOf("cg_fov 85", "cg_fov 65", "r_fullbright 1", "cg_drawGun 0"), chips(Game.MW3).map { it.command })
     }
 
+    @Test
+    fun blackOpsTwoOffersTheFieldOfViewAlone() {
+        // A Windows run of every entry in angola, a System Link match on Raid and TranZit: only cg_fov 85 changed the picture.
+        for (multiplayer in listOf(false, true)) {
+            assertEquals("$multiplayer", listOf("cg_fov 85", "cg_fov 65"), chips(Game.BO2, multiplayer).map { it.command })
+            assertEquals("$multiplayer", R.string.console_hint_no_cheats, ConsoleBox.hint(Game.BO2, multiplayer))
+        }
+    }
 
     @Test
     fun theLineWithoutCheatsNamesNoneInAnyLanguage() {

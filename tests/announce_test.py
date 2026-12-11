@@ -72,10 +72,24 @@ class AnnounceTest(unittest.TestCase):
                 mock.patch.object(announce, "send") as send, \
                 mock.patch.dict(os.environ, {announce.SECRET: WEBHOOK}), contextlib.redirect_stdout(io.StringIO()) as out:
             announce.announce("yassinsolim/mw3-recomp", "v0.1.10", dry_run=False)
-        address, text = send.call_args.args
+        address, text, everyone = send.call_args.args
         self.assertEqual(address, WEBHOOK)
         self.assertIn("is out.", text)
         self.assertNotIn(WEBHOOK, out.getvalue())
+        self.assertFalse(everyone)
+        self.assertNotIn("@everyone", text)
+
+    def test_everyone_flag_prepends_the_ping_and_allows_it(self):
+        with mock.patch.object(announce, "github", return_value=release()), \
+                mock.patch.object(announce, "send") as send, \
+                mock.patch.dict(os.environ, {announce.SECRET: WEBHOOK}):
+            announce.announce("yassinsolim/mw3-recomp", "v0.1.10", dry_run=False, everyone=True)
+        address, text, everyone = send.call_args.args
+        self.assertTrue(everyone)
+        self.assertTrue(text.startswith("@everyone\n\n"))
+        with mock.patch.object(announce.urllib.request, "urlopen") as urlopen:
+            announce.send(WEBHOOK, text, True)
+        self.assertIn(b'"parse": ["everyone"]', urlopen.call_args.args[0].data)
 
     def test_drafts_and_pre_releases_are_refused(self):
         for key in ("draft", "prerelease"):

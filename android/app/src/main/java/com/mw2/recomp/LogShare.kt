@@ -36,6 +36,7 @@ object LogShare {
     /** This game in a file's name and as the report form's list has it, by the title's number. */
     private val game: Pair<String, String> = when {
         Title.isBo3 -> "bo3" to "BO3 (Black Ops III)"
+        Title.isBo2 -> "bo2" to "BO2 (Black Ops II)"
         Title.isGhosts -> "ghosts" to "Ghosts"
         Title.isAw -> "aw" to "AW (Advanced Warfare)"
         Title.isCod4 -> "cod4" to "CoD4 (Call of Duty 4)"

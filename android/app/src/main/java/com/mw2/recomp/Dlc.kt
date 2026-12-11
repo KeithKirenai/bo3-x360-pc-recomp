@@ -32,7 +32,7 @@ object Dlc {
      * which is nothing else (TitleUpdate.required). The others play the
      * disc's executables, which read the packs themselves.
      */
-    val takesUpdate: Boolean = (Title.isAw && !Title.isGhosts) || Title.isBo3
+    val takesUpdate: Boolean = (Title.isAw && !Title.isGhosts) || Title.isBo3 || Title.isBo2
 
     /**
      * How many Compatibility Packs the updated game asks for: Advanced
@@ -44,7 +44,7 @@ object Dlc {
      * (docs/dlc.md); the name the console shows is another in another
      * language.
      */
-    private val COMPATIBILITY_PACKS = if (Title.isBo3) 2 else 6
+    private val COMPATIBILITY_PACKS = if (Title.isBo3) 2 else if (Title.isBo2) 0 else 6
 
     /** A content package of this game: its name as the console shows it, and whether it is the title update. */
     class Header(val name: String, val update: Boolean)

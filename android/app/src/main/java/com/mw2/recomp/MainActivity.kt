@@ -170,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             discVersion = when {
                 // The disc's executables as the player's title update 5 makes them (TitleUpdate.required).
                 Title.isBo3 -> "TITLE UPDATE 5"
-                Title.isMw3 || Title.isCod4 || Title.isAw || Title.isWaw || Title.isBo1 -> "DISC VERSION"
+                Title.isMw3 || Title.isCod4 || Title.isAw || Title.isWaw || Title.isBo1 || Title.isBo2 -> "DISC VERSION"
                 isTu6() -> "TITLE UPDATE 6"
                 else -> "DISC VERSION 1.0.557"
             }
@@ -228,6 +228,14 @@ class MainActivity : AppCompatActivity() {
         zombiesButton.setOnClickListener {
             select(zombiesButton)
             showDetail(getString(R.string.entry_zombies), getString(R.string.zombies_detail))
+            // Black Ops II's Zombies are its multiplayer's executable in another
+            // mode, which one byte of the launch data names: the campaign's
+            // startZombies leaves it, and our campaign's menu never shows that
+            // choice, so the launcher starts it (docs/BO2-BRINGUP.md).
+            if (Title.isBo2) {
+                if (Title.MULTIPLAYER.installed(prefs.gameDirectory)) startGame(Title.MULTIPLAYER, Title.bo2ZombiesLaunchData)
+                return@setOnClickListener
+            }
             // Ghosts' Extinction and Squads are its multiplayer's executable
             // in another mode, which the campaign's main menu names in the
             // launch data it starts it with (docs/GHOSTS-BRINGUP.md): the
@@ -945,6 +953,7 @@ class MainActivity : AppCompatActivity() {
             if (missing == 0) getString(R.string.entry_dlc) else getString(R.string.entry_dlc_missing, missing)
         }
         zombiesButton.visibility = if (installed && (TitleUpdate.inUse || (Title.isGhosts && Title.MULTIPLAYER.installed(gameDirectory)) || ((Title.isWaw || Title.isBo1) && Title.CAMPAIGN.installed(gameDirectory)))) android.view.View.VISIBLE else android.view.View.GONE
+        if (Title.isBo2) zombiesButton.visibility = if (installed && Title.MULTIPLAYER.installed(gameDirectory)) android.view.View.VISIBLE else android.view.View.GONE
         // Modern Warfare 3's Special Ops levels of the packs, which the
         // disc's menus have no entries for (docs/dlc.md).
         val packLevels = installed && Title.CAMPAIGN.carried && Title.CAMPAIGN.installed(gameDirectory) && Dlc.levels(this).isNotEmpty()
@@ -1480,6 +1489,7 @@ class MainActivity : AppCompatActivity() {
                         Title.isGhosts -> "ghosts-recomp"
                         Title.isAw -> "aw-recomp"
                         Title.isWaw -> "waw-recomp"
+                        Title.isBo2 -> "bo2-recomp"
                         Title.isBo1 -> "bo1-recomp"
                         Title.both -> "mw2-recomp"
                         isMp() -> "multiplayer"

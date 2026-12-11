@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Indonesian, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">KAMPANYE</string>
+    <string name="game_code_refused">Kode game di perangkat ini tidak cocok dengan versi aplikasi ini: %1$s.\n\nBuild ulang di perangkat ini dari layar utama aplikasi. File game dan simpanan Anda tetap aman.</string>
+    <string name="game_code_refused_build_here">Kode game di perangkat ini di-build untuk versi aplikasi lain dan perlu di-build ulang: %1$s.\n\nPilih \"Build di perangkat ini\": prosesnya beberapa menit, dan file game serta simpanan Anda tetap aman.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Zombies dari disc Anda: TranZit. Di konsol mode ini ada di entri Zombies pada menu utama; di sini entri ini menjalankan program multiplayer dalam mode Zombies, dan permainan dimulai dari menunya sendiri (Lokal atau System Link). Progres kampanye Anda tidak berubah.</string>
+    <string name="disclaimer">TIDAK RESMI. TIDAK BERAFILIASI DENGAN ACTIVISION, TREYARCH, ATAU MICROSOFT.</string>
+    <string name="dlc_update_missing">Ada %1$d paket di sini, tapi belum ada title update 18 game ini, yang dibutuhkan map pack: yaitu file tu00000002_00000000 di folder 000B0000 milik game di Content\\0000000000000000 pada hard disk konsol. Sampai file itu ditambahkan, game ini adalah versi disc tanpa map pack: kampanye, multiplayer, dan Zombies berjalan seperti sebelumnya.</string>
+    <string name="dlc_ready">Ada %1$d paket dan title update di sini. Kampanye, multiplayer, dan Zombies sekarang dimulai sebagai game yang diperbarui (title update 18), dengan peta multiplayer dari map pack di daftar peta private match atau System Link; hapus title update di sini untuk memainkan versi disc lagi.</string>
+    <string name="dlc_code_missing">Ada %1$d paket dan title update di sini, tapi kode game untuk game yang diperbarui belum ada; kode itu dibuat dari disc dan update Anda: di perangkat ini dengan \"Buat sekarang\" di bawah (beberapa menit, di latar belakang). Sampai saat itu game ini adalah versi disc, tanpa map pack.</string>
+    <string name="dlc_building">Ada %1$d paket dan title update di sini, dan kode game untuk game yang diperbarui sedang dibuat di perangkat ini: %2$s. Anda boleh meninggalkan layar ini dan memainkan versi disc sementara itu; map pack akan ada di game setelah selesai.</string>
+    <string name="dlc_build_failed">Ada %1$d paket dan title update di sini, tapi kode game untuk game yang diperbarui gagal dibuat: %2$s Game ini tetap versi disc.</string>
+</resources>

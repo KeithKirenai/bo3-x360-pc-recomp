@@ -80,7 +80,7 @@ published by any step but the last.
 
     set RELEASE_WORK=C:\Users\solim\mw3-android-work
     python tools/release/release.py status          what is published, what comes next
-    python tools/release/release.py sync --push     add the branch's new commits to the mirrors' mains, check, push
+    python tools/release/release.py sync --push     add the branch's new commits to the nine mirrors' mains, check, push
     python tools/release/release.py tag             push the next tags: the workflows draft the releases
     python tools/release/release.py withdraw        take the tags and drafts back (a later commit is to be released; never a published one)
     python tools/release/release.py gates --wait    gates 1 to 4 and 7 on the drafts
@@ -92,19 +92,20 @@ published by any step but the last.
     python tools/release/release.py fixed-in --dry-run   the Discord cases this release's tags provably fixed, printed
 
 `RELEASE_WORK` holds the mirrors' clones (`public-hist`, `mw2-public`,
-`cod4-public`, `aw-public`, `bo3-public`, `waw-public`, `bo1-public`, `ghosts-public`, each with the remote `public`; cloned when
+`cod4-public`, `aw-public`, `bo3-public`, `waw-public`, `bo1-public`,
+`ghosts-public`, `bo2-public`, each with the remote `public`; cloned when
 missing), the Android SDK and `out/release`, where the drafts' files, the
 state and the gates' report are kept. The next tag is the published one's
 patch plus one unless `--version mw3=v0.2.0` says otherwise; `--games`
-releases some of the eight, and they are what it means when it is not given.
+selects games and defaults to the nine released ones.
 The notes are written by hand beforehand, as `docs/releases/<game>-<tag>.txt`.
 
-**A game that is not released yet** has a mirror of its own, named in
+**A game that is not released yet** can have a mirror of its own, named in
 `tools/release/unreleased.json` (below, Games that are not released): its
 clone, its README, its release workflow, its package and its libraries. Its
 repository is made on GitHub first, **private and empty** (no README,
 licence or `.gitignore`), with the four `MW3_KEYSTORE_*` secrets; it is
-released only when named, as in `--games bo3`. `sync` makes its mirror of
+released only when named with `--games <game>`. `sync` makes its mirror of
 the branch from its first commit, each commit by its own rules as below,
 checks every commit and pushes its first main; after that it goes on from
 that main as every mirror does. `sync --replace` makes the mirror from the
@@ -123,6 +124,8 @@ older version. When the owner
 releases it, the repository is made public, its entry moves from
 `unreleased.json` to `GAMES` in `release.py` (a squashed one's name into
 `SQUASHED`), and the marks that name it are then in every mirror.
+Black Ops II joined the released games with v0.1.0; its mirror remains
+squashed, and its game data and private scope notes stay out of every mirror.
 
 **A mirror's main is never rewritten.** A mirror that has a main gets the
 branch's new commits on top of it (`lay` in `release.py`), and no commit it
@@ -639,7 +642,8 @@ Each released game's repository has a `.recomp.json` at its root, the
 file [recomp.board](https://recomp.fyi/spec) reads to show the project as it
 describes itself: game, system, status, the disc it needs, where to talk to
 us. This repository holds one per game, `.recomp-mw3.json`,
-`.recomp-mw2.json`, `.recomp-cod4.json`, `.recomp-aw.json`, `.recomp-bo3.json`, `.recomp-waw.json`, `.recomp-bo1.json` and `.recomp-ghosts.json`, and
+`.recomp-mw2.json`, `.recomp-cod4.json`, `.recomp-aw.json`, `.recomp-bo3.json`,
+`.recomp-waw.json`, `.recomp-bo1.json`, `.recomp-ghosts.json` and `.recomp-bo2.json`, and
 `tools/release/release.py sync` gives each mirror its own as `.recomp.json`
 and none of the others, as it does with the READMEs. They are checked
 against https://recomp.fyi/schema/v1.json. The game's status and help lines

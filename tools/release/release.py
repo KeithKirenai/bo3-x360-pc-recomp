@@ -33,16 +33,15 @@ say it would, the game-code line after it).
            a blob over 20 MB, for a dropped path or blob and for a game that
            was not released at it, and that the public main is an ancestor of
            the result; says loudly what main already has and should not;
-           --push then pushes main, never forced. A game that is not
-           released, named by --games, has a mirror of its own
-           (tools/release/unreleased.json), with its files and lines; a first
-           push when its repository has no main yet makes the branch's
-           commits from the first, each by its own rules, and --replace does
-           so again for such a mirror while its repository is private. A
-           squashed mirror is one commit for each sync, of the tree git
-           filter-repo makes of the whole branch. A region marked for no game
-           is taken out whatever games unreleased.json names, or when it is
-           gone.
+           --push then pushes main, never forced. A title in
+           tools/release/unreleased.json has its own mirror with its files
+           and lines when named by --games. A first push when its repository
+           has no main yet makes the branch's commits from the first, each
+           by its own rules, and --replace does so again for such a mirror
+           while its repository is private. A squashed mirror is one commit
+           for each sync, of the tree git filter-repo makes of the whole
+           branch. A region marked for no game is taken out whether or not
+           unreleased.json names any games.
   tag      pushes the next version's tag to each mirror: its workflow builds
            the app and drafts the release. A game's first tag is v0.1.0.
   withdraw takes a tag and its draft back, for a release that is to be cut
@@ -99,10 +98,10 @@ say it would, the game-code line after it).
            bot is stopped after BOT_SECONDS and a failure is one warning.
 
 Where things are: RELEASE_WORK (or --work) is the folder holding the mirrors'
-clones (public-hist, mw2-public, cod4-public, aw-public, bo3-public, waw-public, bo1-public, ghosts-public and those of the games
-unreleased.json names; made when missing), the Android SDK
-(toolchain/android-sdk) and out/release, where the drafts' files and the
-reports go. Needs git, git-filter-repo and gh, logged in.
+clones (public-hist, mw2-public, cod4-public, aw-public, bo3-public, waw-public,
+bo1-public, ghosts-public, bo2-public and any named in unreleased.json; made
+when missing), the Android SDK (toolchain/android-sdk) and out/release, where
+the drafts' files and the reports go. Needs git, git-filter-repo and gh, logged in.
 """
 import argparse
 import bisect
@@ -143,15 +142,16 @@ GAMES = {
     "waw": ("waw-public", "README-WAW.md", "android-release-waw.yml", "com.waw.recomp", ("waw", "wawmp")),
     "bo1": ("bo1-public", "README-BO1.md", "android-release-bo1.yml", "com.bo1.recomp", ("bo1", "bo1mp")),
     "ghosts": ("ghosts-public", "README-GHOSTS.md", "android-release-ghosts.yml", "com.ghosts.recomp", ("ghosts", "ghostsmp")),
+    "bo2": ("bo2-public", "README-BO2.md", "android-release-bo2.yml", "com.bo2.recomp", ("bo2", "bo2mp", "bo2tu18", "bo2mptu18")),
 }
-# What `--games` means when it is not given: the games that are released. A game that is not has its mirror
-# named in tools/release/unreleased.json (below) and is released only when named.
+# What `--games` means when it is not given: the games that are released. To release a title listed in
+# tools/release/unreleased.json (below) for the first time, name it explicitly.
 RELEASED = tuple(GAMES)
 
 # What the private history has and the public ones must not (docs/android-releases.md).
 DROPPED_FOLDERS = ["ppc/", "iw4L-cpp/", "build-tests/", "pgo/", "android/toolchain/build/",
                    "android/toolchain-probe/build/", "aw/", "bo3/", "waw/", "bo1/",
-                   "ghosts/"]
+                   "ghosts/", "bo2/"]
 DROPPED_FILES = [
     "android/app/src/main/assets/shader_cache.bin",
     "android/app/src/main/res/drawable/banner_mw2.png",
@@ -160,24 +160,26 @@ DROPPED_FILES = [
       for density in ("hdpi", "mdpi", "xhdpi", "xxhdpi", "xxxhdpi") for shape in ("", "_round")],
     "docs/HOMELAB-RELAY-REQUEST.md", "docs/images/multiplayer-menu.png",
     "docs/images/readme/multiplayer-menu.jpg", "docs/images/readme/split-screen.jpg",
+    "docs/BO2-SCOPE.md",
 ]
 DROPPED_GLOBS = ["ppc_aw*", "ppc_bo3*", "ppc_waw*", "config/waw*_switch_tables.toml", "ppc_bo1*",
-                 "config/bo1*_switch_tables.toml", "ppc_ghosts*", "config/ghosts*_switch_tables.toml"]
-# Two earlier launcher icons, wherever they were in the tree, docs/relay.md of 49b20754 (it named games that are not
-# released; the next commit has the line without them), runtime/waw_zombies.cpp of 4bb664b9 (Black Ops' zombies
-# map by name, before 23e1f9de marked those lines), and Dlc.kt of eaf43ba8 and 27c66667, PerfReports.kt of 27c66667
-# and GameBuildNameTest.kt of c1f6e668 as the mirrors had them (a game that is not released by name in shared lines,
-# before a4f3a64b marked them).
+                 "config/bo1*_switch_tables.toml", "ppc_ghosts*", "config/ghosts*_switch_tables.toml",
+                 "ppc_bo2*", "config/bo2*_switch_tables.toml", "config/bo2*_switch_tables.tu18.toml"]
+# Two earlier launcher icons, wherever they were in the tree, docs/relay.md of 49b20754 (it named games not yet
+# released at the time; the next commit has the line without them), runtime/waw_zombies.cpp of 4bb664b9 (Black Ops'
+# zombies map by name, before 23e1f9de marked those lines), and Dlc.kt of eaf43ba8 and 27c66667, PerfReports.kt of
+# 27c66667 and GameBuildNameTest.kt of c1f6e668 as the mirrors had them (they named a then-unreleased game in shared
+# lines, before a4f3a64b marked them).
 DROPPED_BLOBS = ["1f2bbd4247228de79269766ed3f5850630b3955d", "acdce15999039b8a20bb8008717f0a126ea1d5d0",
                  "e615db7e2aa97e0c3e5f21e0bd650a669c33bcee", "fba439081cdeffc35bec2aa5d06ef3595fb87958",
                  "9785f36d8b6a62b63b343b759c2f59a5d9d446d9", "4c3693beb5a3f88694c8bb3f1396b1cce40e6c66",
                  "e0f6ee6c1f0042e4c444f8ba1a9f3e43f1b41e5f", "d34ce89d6caa637199d6c78de63cb560edac7216"]
 # The public copy of this private commit has one more newline at its message's end.
 MESSAGE_WITH_NEWLINE = "be9b1af"
-GAME_PATH = re.compile(r"(?i)\.(xex|xexp|ff|ffm|iwd|iwi|bik|iso|god|pak|apk|aab|so|pe)$|^(aw|bo1|bo3|cod4|ghosts|mw2|mw3|waw|ppc[^/]*)/")
-# A game that is not released is kept out of the mirrors whole (docs/android-releases.md, Games that are not
-# released): tools/release/unreleased.json, which the filter drops with the rest, names its files, the words
-# that give it away and the files that had such a word in public before. In a file the mirrors keep, its
+GAME_PATH = re.compile(r"(?i)\.(xex|xexp|ff|ffm|iwd|iwi|bik|iso|god|pak|apk|aab|so|pe)$|^(aw|bo1|bo2|bo3|cod4|ghosts|mw2|mw3|waw|ppc[^/]*)/")
+# When tools/release/unreleased.json lists a title, it is kept out of the other mirrors whole
+# (docs/android-releases.md, Games that are not released). The filter drops that file too: it names the game's
+# files, the words that give it away and the files that had such a word in public before. In a file the mirrors keep, its
 # lines stand between two comment lines, the marks private-begin and private-end with an @ before each, or
 # end in the comment @ private-line (no space); a comment line that starts with @ public: (no space) holds
 # the line the mirrors have in their place. A mark may name games of unreleased.json after it (private-begin
@@ -197,13 +199,13 @@ DEVICE_CHECKS = ("campaign", "multiplayer", "visual", "turnip", "fps")
 BOTCTL = Path(os.environ.get("PROJECTS_BOT", Path.home() / "projects-bot")) / "botctl.cmd"
 BOT_SECONDS = 300  # for one game's cases
 DISCORD_NAMES = {"mw3": "MW3", "mw2": "MW2", "cod4": "CoD4", "aw": "AW", "bo3": "BO3", "waw": "WaW", "bo1": "BO1",
-                 "ghosts": "Ghosts"}
-# The game folders and generated code of the games unreleased.json names, which no mirror has, its own included.
+                 "ghosts": "Ghosts", "bo2": "BO2"}
+# Additional data paths and globs from any titles in unreleased.json, dropped from every mirror, including their own.
 TITLE_DATA = ([], [])
 # The mirrors whose history is one commit for each sync (a mirror's "squashed" in unreleased.json, or a released
-# game's here): their game's bring-up history is not public, only the trees synced (squash). Ghosts' bring-up history
-# named this PC's folders and the owner's discs.
-SQUASHED = {"ghosts"}
+# game's here): only the trees synced are public, not the game's bring-up history. Ghosts and Black Ops II keep
+# their bring-up histories private.
+SQUASHED = {"ghosts", "bo2"}
 
 
 def mirror_titles(spec):

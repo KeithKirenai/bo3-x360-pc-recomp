@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">CAMPANHA</string>
+    <string name="game_code_refused">O código do jogo neste aparelho não corresponde a esta versão do app: %1$s.\n\nCompile-o de novo neste aparelho pela tela principal do app. Seus arquivos do jogo e jogos salvos são mantidos.</string>
+    <string name="game_code_refused_build_here">O código do jogo neste aparelho foi compilado para outra versão do app e precisa ser compilado de novo: %1$s.\n\nEscolha \"Compilar neste aparelho\": leva alguns minutos, e seus arquivos do jogo e jogos salvos são mantidos.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">Zumbis do seu disco: TranZit. Em um console o modo fica na entrada Zumbis do menu principal; aqui esta entrada inicia o programa do multijogador no modo Zumbis, e a partida começa pelo próprio menu dele (Local ou System Link). Seu progresso na campanha não muda.</string>
+    <string name="disclaimer">NÃO OFICIAL. SEM VÍNCULO COM ACTIVISION, TREYARCH OU MICROSOFT.</string>
+    <string name="dlc_update_missing">%1$d pacotes estão aqui, mas não a atualização 18 do jogo, que os pacotes de mapas exigem: é o arquivo tu00000002_00000000 na pasta 000B0000 do jogo em Content\\0000000000000000, no disco rígido do console. Até ela ser adicionada, o jogo é a versão do disco, sem os pacotes de mapas: a campanha, o multijogador e Zumbis funcionam como antes.</string>
+    <string name="dlc_ready">%1$d pacotes e a atualização do jogo estão aqui. A campanha, o multijogador e Zumbis agora iniciam como o jogo atualizado (atualização 18), com os mapas multijogador dos pacotes na lista de mapas de uma partida privada ou de System Link; remova a atualização aqui para jogar a versão do disco de novo.</string>
+    <string name="dlc_code_missing">%1$d pacotes e a atualização do jogo estão aqui, mas ainda não o código do jogo atualizado, que é gerado a partir do seu disco e da sua atualização: neste aparelho com \"Gerar agora\" abaixo (alguns minutos, em segundo plano). Até lá, o jogo é a versão do disco, sem os pacotes de mapas.</string>
+    <string name="dlc_building">%1$d pacotes e a atualização do jogo estão aqui, e o código do jogo atualizado está sendo gerado neste aparelho: %2$s. Você pode sair desta tela e jogar a versão do disco enquanto isso; os pacotes de mapas aparecem no jogo quando terminar.</string>
+    <string name="dlc_build_failed">%1$d pacotes e a atualização do jogo estão aqui, mas não foi possível gerar o código do jogo atualizado: %2$s O jogo continua sendo a versão do disco.</string>
+</resources>

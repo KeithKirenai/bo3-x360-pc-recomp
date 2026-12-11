@@ -137,6 +137,54 @@ class PackageCheckTest {
         }
     }
 
+    /**
+     * Black Ops II's title update 18 says 2 in its header, as the disc's version: it is taken whatever the version
+     * (UpdateNeeds says so), and a game with no update refuses it as one.
+     */
+    @Test
+    fun theTitleUpdateOfBlackOpsTwoIsTakenAndItsVersionSaysNothing() {
+        val blackOps2 = 0x415608C3
+        for (number in listOf(0, 2, 17, 18)) {
+            val data = pack(3, title = blackOps2, type = update, version = number, name = "COD: Black Ops II Title Update")
+            val found = header(data, title = blackOps2)
+            assertNull("$number", found.problem)
+            assertTrue(found.update)
+            assertEquals(number, found.version)
+        }
+        val data = pack(3, title = blackOps2, type = update, version = 2)
+        assertEquals(PackageCheck.Problem.UNNEEDED_UPDATE, header(data, title = blackOps2, takesUpdate = false).problem)
+        assertEquals(PackageCheck.Problem.OTHER_GAME, header(data, title = game).problem)
+    }
+
+    /**
+     * The owner's own title update 18 package, read in place and never copied into the repository: set MW2_TEST_BO2_TU18
+     * to its path to run this (skipped otherwise). It is whole by its own account (the header's hash, the block count
+     * against the length) and by every block's hash, and says version 2 and the one title it is for.
+     */
+    @Test
+    fun aRealBlackOpsTwoTitleUpdateIsWholeByItsOwnHashes() {
+        val path = System.getenv("MW2_TEST_BO2_TU18")
+        Assume.assumeTrue("MW2_TEST_BO2_TU18 is not set", !path.isNullOrEmpty() && File(path).isFile)
+        val file = File(path!!)
+        val head = file.inputStream().use { it.readNBytes(PackageCheck.HEADER) }
+        val real = PackageCheck.header(head, file.length(), 0x415608C3, true)
+        assertNull(real.problem)
+        assertTrue(real.update)
+        assertEquals(2, real.version)
+        assertEquals(file.length(), real.bytes)
+        val blocks = PackageCheck.Blocks(real.blocks)
+        file.inputStream().use { input ->
+            val buffer = ByteArray(1 shl 20)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                blocks.feed(buffer, 0, read)
+            }
+        }
+        assertTrue(blocks.whole)
+        // Another game's app refuses it by the title in its header.
+        assertEquals(PackageCheck.Problem.OTHER_GAME, PackageCheck.header(head, file.length(), game, true).problem)
+    }
 
     @Test
     fun aTitleUpdateForAGameThatNeedsNoneIsToldSo() {

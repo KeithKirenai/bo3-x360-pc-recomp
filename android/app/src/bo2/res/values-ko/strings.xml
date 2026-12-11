@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">캠페인</string>
+    <string name="game_code_refused">이 기기의 게임 코드가 이 버전의 앱과 맞지 않아요: %1$s.\n\n앱의 메인 화면에서 이 기기에 다시 빌드하세요. 게임 파일과 저장 데이터는 그대로 유지돼요.</string>
+    <string name="game_code_refused_build_here">이 기기의 게임 코드는 다른 버전의 앱용으로 빌드되어 다시 빌드해야 해요: %1$s.\n\n\"이 기기에서 빌드\"를 선택하세요. 몇 분 정도 걸리며, 게임 파일과 저장 데이터는 그대로 유지돼요.</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">디스크의 좀비 모드: TranZit. 콘솔에서는 메인 메뉴의 좀비 항목에 있어요. 여기서는 이 항목이 멀티플레이 프로그램을 좀비 모드로 실행하고, 게임은 자체 메뉴(로컬 또는 시스템 링크)에서 시작해요. 캠페인 진행 상황은 바뀌지 않아요.</string>
+    <string name="disclaimer">비공식 앱입니다. ACTIVISION, TREYARCH, MICROSOFT와 관련이 없습니다.</string>
+    <string name="dlc_update_missing">패키지 %1$d개가 있지만, 맵 팩에 필요한 게임의 타이틀 업데이트 18이 없어요: 콘솔 하드 디스크의 Content\\0000000000000000 아래 게임 폴더 000B0000에 있는 tu00000002_00000000 파일이에요. 추가하기 전까지 게임은 맵 팩이 없는 디스크 버전이며, 캠페인, 멀티플레이, 좀비는 전과 같이 플레이돼요.</string>
+    <string name="dlc_ready">패키지 %1$d개와 타이틀 업데이트가 있어요. 이제 캠페인, 멀티플레이, 좀비가 업데이트된 게임(타이틀 업데이트 18)으로 시작되며, 맵 팩의 멀티플레이 맵은 비공개 매치나 시스템 링크의 맵 목록에 있어요. 디스크 버전을 다시 플레이하려면 여기서 타이틀 업데이트를 제거하세요.</string>
+    <string name="dlc_code_missing">패키지 %1$d개와 타이틀 업데이트가 있지만, 업데이트된 게임의 게임 코드는 아직 없어요. 디스크와 업데이트로 이 기기에서 아래의 \"지금 빌드하기\"로 빌드해요(몇 분, 백그라운드). 그때까지 게임은 맵 팩이 없는 디스크 버전이에요.</string>
+    <string name="dlc_building">패키지 %1$d개와 타이틀 업데이트가 있으며, 업데이트된 게임의 게임 코드를 이 기기에서 빌드하고 있어요: %2$s. 이 화면을 나가도 되고, 그동안 디스크 버전을 플레이할 수 있어요. 완료되면 맵 팩이 게임에 들어가요.</string>
+    <string name="dlc_build_failed">패키지 %1$d개와 타이틀 업데이트가 있지만, 업데이트된 게임의 게임 코드를 빌드하지 못했어요: %2$s 게임은 디스크 버전으로 남아요.</string>
+</resources>

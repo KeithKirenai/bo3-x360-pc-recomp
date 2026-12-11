@@ -21,7 +21,7 @@ package com.mw2.recomp
  */
 internal object ConsoleBox {
     /** The titles by what their executables register, not by the app's flavour (Ghosts is Advanced Warfare's engine and is not the same here). */
-    enum class Game { MW2, MW3, COD4, AW, GHOSTS, BO3, WAW, BO1 }
+    enum class Game { MW2, MW3, COD4, AW, GHOSTS, BO3, WAW, BO1, BO2 }
 
     enum class Chip(val command: String, val label: Int) {
         FOV_WIDE("cg_fov 85", R.string.console_fov_wide),
@@ -34,6 +34,11 @@ internal object ConsoleBox {
         HIDE_GUN("cg_drawGun 0", R.string.console_hide_gun),
     }
 
+    // Black Ops II (a Windows run of the 5 Dec executables, each entry sent through MW2_CONSOLE in angola, a System
+    // Link match on Raid with six bots and TranZit, judged by the frames: the title's Com_Printf is not in its log):
+    // only `cg_fov 85` changed the picture (the match's view widened). `cg_drawFPS 1`, `cg_drawGun 0` and
+    // `r_fullbright 1` changed nothing on screen in any of the three, none of them fatal; `god` kept no one alive
+    // (killed in the match, "Game Over" in TranZit) and `give all` gave no other weapon. So the field of view alone.
 
     /**
      * `god`, `give` and `ufo`: seen to work in Modern Warfare 2's campaign,
@@ -49,6 +54,7 @@ internal object ConsoleBox {
         Game.MW2, Game.BO1 -> !multiplayer
         Game.COD4, Game.WAW -> true
         Game.MW3, Game.AW, Game.GHOSTS, Game.BO3 -> false
+        Game.BO2 -> false
     }
 
     /**
@@ -62,6 +68,7 @@ internal object ConsoleBox {
     private fun hasFpsCounter(game: Game): Boolean = when (game) {
         Game.MW2, Game.COD4, Game.BO1, Game.BO3 -> true
         Game.WAW, Game.MW3, Game.AW, Game.GHOSTS -> false
+        Game.BO2 -> false
     }
 
     /**
@@ -77,6 +84,7 @@ internal object ConsoleBox {
     private fun hasFullBright(game: Game): Boolean = when (game) {
         Game.MW2, Game.MW3, Game.COD4, Game.WAW -> true
         Game.BO1, Game.AW, Game.GHOSTS, Game.BO3 -> false
+        Game.BO2 -> false
     }
 
     /**
@@ -89,6 +97,7 @@ internal object ConsoleBox {
         Game.MW2, Game.MW3, Game.COD4, Game.WAW, Game.AW -> true
         Game.BO1 -> !multiplayer
         Game.GHOSTS, Game.BO3 -> false
+        Game.BO2 -> false
     }
 
     fun chips(game: Game, multiplayer: Boolean): List<Chip> = Chip.entries.filter { chip ->
@@ -117,6 +126,7 @@ internal object ConsoleBox {
         Title.isMw3 -> Game.MW3
         Title.isCod4 -> Game.COD4
         Title.isWaw -> Game.WAW
+        Title.isBo2 -> Game.BO2
         Title.isBo1 -> Game.BO1
         Title.isGhosts -> Game.GHOSTS
         Title.isAw -> Game.AW

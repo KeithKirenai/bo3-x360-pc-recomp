@@ -36,11 +36,17 @@ object UpdateNeeds {
 
     private val BLACK_OPS_III = Need(5, "tu00000005_00000000", versionIsNumber = true)
     private val ADVANCED_WARFARE = Need(17, "tu00000010_00000000 / tu00000015_00000000", versionIsNumber = false)
+    // Black Ops II plays the disc's executables or, with this package, the update's (docs/BO2-BRINGUP.md). The
+    // package of title update 18 (STFS, type 000B0000, title 415608C3, media id 05C7492A) is called
+    // tu00000002_00000000 and says version 2 and base version 2 in its header: the disc's version, which says
+    // nothing of the update, so the patch decides (its executables' SHA-256, runtime/install/install.cpp).
+    private val BLACK_OPS_II = Need(18, "tu00000002_00000000", versionIsNumber = false)
 
     /** The update the game with this title number needs; null for a game that plays its disc as it is. */
     fun need(titleId: Long): Need? = when (titleId) {
         0x4156091DL -> BLACK_OPS_III
         0x41560914L -> ADVANCED_WARFARE
+        0x415608C3L -> BLACK_OPS_II
         else -> null
     }
 

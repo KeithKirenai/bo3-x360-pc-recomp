@@ -31,6 +31,13 @@ namespace
     // The game this build is, by the define CMakeLists.txt sets for it, and where its issues go:
     // each game's public repository, the form .github/ISSUE_TEMPLATE/bug-report.yml. kOption is that
     // form's Game option as written there, which a link can fill in only word for word.
+// Black Ops II is built as Black Ops is (MW3_TITLE and BO1_TITLE), with its own define beside those.
+#if defined(BO2_TITLE)
+    constexpr const char* kName = "Black Ops II";
+    constexpr const char* kFile = "bo2";
+    constexpr const char* kRepository = "yassinsolim/bo2-recomp";
+    constexpr const char* kOption = "BO2 (Black Ops II)";
+#else
 // Ghosts is built as Advanced Warfare is, with its own define beside that one.
 #if defined(GHOSTS_TITLE)
     constexpr const char* kName = "Ghosts";
@@ -65,6 +72,7 @@ namespace
     constexpr const char* kFile = "mw2";
     constexpr const char* kRepository = "yassinsolim/mw2-recomp";
     constexpr const char* kOption = "MW2 (Modern Warfare 2)";
+#endif
 #endif
 
     void ReplaceAll(std::string& text, const std::string& what, const std::string& with)

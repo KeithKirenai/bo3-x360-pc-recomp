@@ -87,9 +87,9 @@ class GameActivity : AppCompatActivity(), NativeListener {
     private val hasNetwork: Boolean
         get() = title.networked || Title.coopOnline
 
-    /** A multiplayer run of an app whose multiplayer has bots. */
+    /** A multiplayer run of an app whose multiplayer has bots: not Black Ops II's Zombies, which are that program in another mode. */
     private val hasBots: Boolean
-        get() = isMultiplayer && Title.hasBots
+        get() = isMultiplayer && Title.hasBots && !Title.isZombiesLaunch(launchData)
 
     /**
      * MW2's multiplayer: the link the app forces up, the Live lobby entries

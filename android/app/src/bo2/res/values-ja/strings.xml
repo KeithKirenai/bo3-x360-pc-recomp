@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">キャンペーン</string>
+    <string name="game_code_refused">この端末のゲームコードはこのバージョンのアプリと一致しません：%1$s\n\nアプリのメイン画面から、この端末でビルドし直してください。ゲームファイルとセーブデータは残ります。</string>
+    <string name="game_code_refused_build_here">この端末のゲームコードは別のバージョンのアプリ用にビルドされているため、ビルドし直す必要があります：%1$s\n\n「この端末でビルド」を選んでください。数分かかりますが、ゲームファイルとセーブデータは残ります。</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">ディスクのゾンビモード：TranZit。本体ではメインメニューの「ゾンビ」にあります。ここではこの項目がマルチプレイヤーのプログラムをゾンビモードで起動し、ゲーム自身のメニュー（ローカルまたはシステムリンク）から始まります。キャンペーンの進行状況は変わりません。</string>
+    <string name="disclaimer">非公式アプリです。ACTIVISION、TREYARCH、MICROSOFTとは一切関係ありません。</string>
+    <string name="dlc_update_missing">%1$d 個のパッケージがありますが、マップパックに必要なタイトルアップデート18がありません。本体のハードディスクの Content\\0000000000000000 にあるゲームのフォルダー 000B0000 内のファイル tu00000002_00000000 です。追加するまで、ゲームはマップパックのないディスク版です。キャンペーン、マルチプレイヤー、ゾンビはこれまでどおり遊べます。</string>
+    <string name="dlc_ready">%1$d 個のパッケージとタイトルアップデートがあります。キャンペーン、マルチプレイヤー、ゾンビはアップデート版のゲーム（タイトルアップデート18）として起動し、マップパックのマルチプレイヤーマップはプライベートマッチまたはシステムリンクのマップ一覧にあります。ディスク版に戻すには、ここでタイトルアップデートを削除してください。</string>
+    <string name="dlc_code_missing">%1$d 個のパッケージとタイトルアップデートがありますが、アップデート版ゲームのゲームコードはまだありません。ディスクとアップデートから、この端末で下の「今すぐビルド」でビルドします（数分、バックグラウンドで）。それまではマップパックのないディスク版です。</string>
+    <string name="dlc_building">%1$d 個のパッケージとタイトルアップデートがあり、アップデート版ゲームのゲームコードをこの端末でビルド中です：%2$s。この画面を離れても大丈夫で、その間もディスク版を遊べます。完了するとマップパックがゲームに入ります。</string>
+    <string name="dlc_build_failed">%1$d 個のパッケージとタイトルアップデートがありますが、アップデート版ゲームのゲームコードをビルドできませんでした：%2$s ゲームはディスク版のままです。</string>
+</resources>

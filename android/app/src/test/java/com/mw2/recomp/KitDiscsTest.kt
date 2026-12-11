@@ -50,6 +50,11 @@ class KitDiscsTest {
         "default.xex" to listOf("e64ed5fa25ca8c97d3970efc9b0d17bc32253cc43dbf9f5f96637aada064d8bb"),
         "default_zm.xex" to listOf("d0eb63c97f69cf14ecaf5171429fa4afcce6f0fd5ca3d774c7a0af343f33fe4e"),
     )
+    // The disc's two executables: the multiplayer's is the Zombies' too. Title update 18 makes both of them another.
+    private val bo2 = mapOf(
+        "default.xex" to listOf("3b679d48bfee1d2fdd6fdb826bd30481607c45307fd74aaa949045182ab3b3f4"),
+        "default_mp.xex" to listOf("f6827cbbef86b18728097114f772f48961a84e4d67f3aa754df37c0284ee74f6"),
+    )
 
     // What the published Modern Warfare 3 app installs (android-release.yml's MW3_XEX_SHA256, CMakeLists.txt's
     // default): the USA/Europe disc's campaign executable, version 2, and the multiplayer's.
@@ -78,6 +83,26 @@ class KitDiscsTest {
     @Test
     fun blackOpsIIITakesTheDiscsTwoExecutables() = assertEquals(bo3, accepted("bo3"))
 
+    @Test
+    fun blackOpsIITakesTheDiscsTwoExecutablesAndMakesTheUpdatesFromThem() {
+        assertEquals(bo2, accepted("bo2"))
+        // Title update 18's two: made on the device from the executables above and the update's patches, so none is
+        // taken from a disc under its own name, and each is checked by the image its patch makes (install.cpp).
+        val titles = kit("bo2").titles
+        for ((library, executable) in listOf("bo2tu18" to "default.xex", "bo2mptu18" to "default_mp.xex")) {
+            val title = titles.single { it.library == library }
+            assertTrue(library, title.fromUpdate)
+            assertEquals(executable, title.executable)
+            assertEquals("bo2/tu18", title.folder)
+            assertTrue(title.sha256.isEmpty())
+            assertTrue(title.discSha256.isEmpty())
+            // The statement the app takes is the one recorded for that tree (config/abi, made by -DMW2_ABI_RECORD=ON).
+            val recorded = File("../../config/abi/$library/generated_code.sha256").readText().trim()
+            assertTrue(title.expectedAbi, title.expectedAbi.startsWith("title $library\ngenerated-code $recorded\n"))
+            assertTrue(title.defines.contains("BO2_TITLE_TU18=1"))
+        }
+        assertEquals(setOf("bo2", "bo2mp", "bo2tu18", "bo2mptu18"), titles.map { it.library }.toSet())
+    }
 
     @Test
     fun modernWarfare3TakesTheDiscThePublishedAppInstallsAndNoOther() {

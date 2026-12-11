@@ -244,6 +244,7 @@ ICONS = [
     ("bo1", game("bo1", "BO1", "#E5463B", "chevron-down", "BO1: red, a chevron pointing down")),
     ("ghosts", game("ghosts", "GH", "#9FB2C4", "chevrons", "Ghosts: slate, two chevrons")),
     ("bo3", game("bo3", "BO3", "#FF4FB4", "diamond", "BO3: magenta, a diamond")),
+    ("bo2", game("bo2", "BO2", "#FF8A3D", "chevrons", "BO2: orange, two chevrons")),
 ]
 
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese, translated from values/strings.xml: the same names, format placeholders and escapes (LocaleResourcesTest checks them). -->
+<resources>
+    <string name="title_campaign">战役</string>
+    <string name="game_code_refused">此设备上的游戏代码与此版本的应用不匹配：%1$s。\n\n请在应用主界面上于本设备重新构建。你的游戏文件和存档都会保留。</string>
+    <string name="game_code_refused_build_here">此设备上的游戏代码是为其他版本的应用构建的，需要重新构建：%1$s。\n\n选择“在本设备上构建”：只需几分钟，你的游戏文件和存档都会保留。</string>
+    <string name="entry_zombies">ZOMBIES</string>
+    <string name="zombies_detail">光盘中的僵尸模式：TranZit。在主机上该模式位于主菜单的“僵尸”入口；在这里，此入口以僵尸模式启动多人游戏程序，游戏从其自身菜单（本地或系统链接）开始。你的战役进度不会改变。</string>
+    <string name="disclaimer">非官方应用。与 ACTIVISION、TREYARCH 或 MICROSOFT 无关。</string>
+    <string name="dlc_update_missing">已有 %1$d 个内容包，但缺少地图包所需的游戏更新 18：它是主机硬盘上 Content\\0000000000000000 中游戏文件夹 000B0000 里的 tu00000002_00000000 文件。在添加之前，游戏是不含地图包的光盘版：战役、多人游戏和僵尸模式照常运行。</string>
+    <string name="dlc_ready">已有 %1$d 个内容包和游戏更新。战役、多人游戏和僵尸模式现在以更新后的游戏（游戏更新 18）启动，地图包的多人地图位于私人比赛或系统链接的地图列表中；在此处移除游戏更新即可再次游玩光盘版。</string>
+    <string name="dlc_code_missing">已有 %1$d 个内容包和游戏更新，但还没有更新后游戏的游戏代码，它由你的光盘和更新构建：在本设备上点击下方的“立即构建”（需几分钟，在后台进行）。在此之前，游戏是不含地图包的光盘版。</string>
+    <string name="dlc_building">已有 %1$d 个内容包和游戏更新，更新后游戏的游戏代码正在本设备上构建：%2$s。你可以离开此页面，在此期间游玩光盘版；构建完成后，地图包就会出现在游戏中。</string>
+    <string name="dlc_build_failed">已有 %1$d 个内容包和游戏更新，但更新后游戏的游戏代码构建失败：%2$s 游戏仍为光盘版。</string>
+</resources>

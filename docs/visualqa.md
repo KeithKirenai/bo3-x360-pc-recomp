@@ -258,6 +258,16 @@ lattice frames had 5 whose blocks were found in the frame before with what was r
 them, all standing or a block along; Call of Duty 4's Bog's none. Single pictures
 have no frame before. The drawn cases are in `tests/visualqa_test.py`.
 
+`bo2-zombies` says it (TranZit): the bus depot has walls of glass blocks 26 to 38
+pixels a side where the walk passes them, the renderer's block size. On the Retroid
+Pocket Flip 2 (8 December 2026) the check counted them lattices in 1 to 18 frames at
+a time, which failed the run. In two more runs there, with the exception, their
+lattices of 11 and 4 frames in one and 7 in the other were found moving 2 to 18
+pixels a frame with what was round them (in 19 of those 22 frames) and are notes;
+one frame seen alone in a fast turn is a `warn` (fewer than three frames). Both
+passed. Their game ended 60.5 s after the level came into play (the first run's
+47.4 s), and nothing is judged from 40 s of play (`over_after`). Both recordings
+are in the labelled set.
 
 `first-visit` (slow seconds in the first 30 of play) and `pop-in` below its
 limit are said and do not fail: a fresh install compiles and reads what it

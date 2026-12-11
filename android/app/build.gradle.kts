@@ -62,6 +62,7 @@ val cod4mpLibraries = layout.buildDirectory.dir("cod4mp-jni").get().asFile
 val wawmpLibraries = layout.buildDirectory.dir("wawmp-jni").get().asFile
 val bo1mpLibraries = layout.buildDirectory.dir("bo1mp-jni").get().asFile
 val ghostsmpLibraries = layout.buildDirectory.dir("ghostsmp-jni").get().asFile
+val bo2mpLibraries = layout.buildDirectory.dir("bo2mp-jni").get().asFile
 val awmpLibraries = layout.buildDirectory.dir("awmp-jni").get().asFile
 val bo3zmLibraries = layout.buildDirectory.dir("bo3zm-jni").get().asFile
 // The app with the whole game (the mw3 and mw2 flavours) is published without
@@ -81,6 +82,7 @@ val cod4ApplicationId = "com.cod4.recomp$appSuffix"
 val wawApplicationId = "com.waw.recomp$appSuffix"
 val bo1ApplicationId = "com.bo1.recomp$appSuffix"
 val ghostsApplicationId = "com.ghosts.recomp$appSuffix"
+val bo2ApplicationId = "com.bo2.recomp$appSuffix"
 val awApplicationId = "com.aw.recomp$appSuffix"
 val bo3ApplicationId = "com.bo3.recomp$appSuffix"
 
@@ -483,6 +485,40 @@ android {
                 }
             }
         }
+        // Call of Duty: Black Ops II, the same shape: the campaign's library
+        // (libbo2.so) and the multiplayer's, which is the Zombies' too
+        // (libbo2mp.so: the one executable, in the mode one byte of its launch
+        // data names, Title.bo2ZombiesLaunchData), without the recompiled
+        // code, which is in the player's own game package
+        // (com.bo2.recomp.game). The disc's version, or title update 18's
+        // with the player's own package (docs/BO2-BRINGUP.md).
+        create("bo2") {
+            dimension = "title"
+            applicationId = bo2ApplicationId
+            names("BO2", "CoD: Black Ops II")
+            buildConfigField("String", "UPDATE_REPO", "\"yassinsolim/bo2-recomp\"")
+            if (gameSplit) buildConfigField("String", "GAME_PACKAGE", "\"$bo2ApplicationId.game\"")
+            manifestPlaceholders["gamePackage"] = "$bo2ApplicationId.game"
+            buildConfigField("String", "LIBRARY_SP", "\"bo2\"")
+            buildConfigField("String", "LIBRARY_MP", "\"bo2mp\"")
+            // Both executables as title update 18 makes them, which the
+            // player's own update package is for: two more libraries
+            // (cmake/android.cmake), started in place of the disc's while the
+            // package is in the dlc folder (Title.kt, TitleUpdate).
+            buildConfigField("String", "LIBRARY_SP_UPDATE", "\"bo2tu18\"")
+            buildConfigField("String", "LIBRARY_MP_UPDATE", "\"bo2mptu18\"")
+            externalNativeBuild {
+                cmake {
+                    arguments += listOf(
+                        "-DMW2_TITLE=bo2", "-DMW3_RECOMP_ONLY=ON", "-DMW3_LINK_PROBE=ON",
+                        "-DMW2_ONLINE=none", "-DMW2_BOTH_TITLES=ON",
+                        "-DMW2_MP_LIBRARY_DIRECTORY=${File(bo2mpLibraries, "arm64-v8a").invariantSeparatorsPath}",
+                    )
+                    if (gameSplit) arguments += listOf("-DMW2_SPLIT=runtime")
+                    setting("MW2_LTO")?.let { arguments += listOf("-DMW2_LTO=$it") }
+                }
+            }
+        }
         // Call of Duty: Advanced Warfare, the same shape: the campaign's
         // library (libaw.so) and the multiplayer's (libawmp.so), without the
         // recompiled code, which is in the player's own game package
@@ -601,7 +637,7 @@ android {
     androidComponents {
         beforeVariants { variant ->
             val flavors = variant.productFlavors.toMap()
-            if (flavors["title"] in setOf("mw3", "mw3mp", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts") && flavors["tu"] == "tu6") variant.enable = false
+            if (flavors["title"] in setOf("mw3", "mw3mp", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts", "bo2") && flavors["tu"] == "tu6") variant.enable = false
             // A second copy is a test harness, never a release.
             if (mpInstance > 1 && flavors["title"] == "mw3mp" && variant.buildType != "debug") variant.enable = false
         }
@@ -635,6 +671,9 @@ android {
         getByName("ghosts") {
             jniLibs.srcDir(ghostsmpLibraries)
         }
+        getByName("bo2") {
+            jniLibs.srcDir(bo2mpLibraries)
+        }
         getByName("aw") {
             jniLibs.srcDir(awmpLibraries)
         }
@@ -645,7 +684,7 @@ android {
         // Ops III's apps carry the same Turnip driver and nothing else of
         // src/mw3/assets (the camouflage packs are MW3's): a copy of the
         // drivers folder alone, made by bundledDriverAssets below.
-        listOf("campaign", "multiplayer", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts").forEach { getByName(it) { assets.srcDir(mw2DriverAssets) } }
+        listOf("campaign", "multiplayer", "mw2", "cod4", "aw", "bo3", "waw", "bo1", "ghosts", "bo2").forEach { getByName(it) { assets.srcDir(mw2DriverAssets) } }
         // Every app carries the driver catalog it was built with (android/drivers/catalog.json).
         getByName("main") { assets.srcDir(driverCatalogAssets) }
     }
@@ -722,7 +761,7 @@ android {
 // run, and Gradle does not know the folder is that build's output: say so, or
 // the packaging could read it first and leave the multiplayer out.
 tasks.configureEach {
-    Regex("merge((?:Mw[23]|Cod4|Aw|Bo3|Waw|Bo1|Ghosts)Tu0\\w+)JniLibFolders").matchEntire(name)?.let {
+    Regex("merge((?:Mw[23]|Cod4|Aw|Bo3|Waw|Bo1|Ghosts|Bo2)Tu0\\w+)JniLibFolders").matchEntire(name)?.let {
         dependsOn("externalNativeBuild${it.groupValues[1]}")
     }
 }
@@ -738,7 +777,7 @@ tasks.configureEach {
     // Every task that reads the MW2 flavours' assets: merging them, and in a
     // release build lint's model and analysis, which read the source folders
     // (the v0.1.0 release jobs of the MW2 repo failed on each undeclared one).
-    val forMw2 = listOf("Campaign", "Multiplayer", "Mw2", "Cod4", "Aw", "Bo3", "Waw", "Bo1", "Ghosts").any { name.contains(it) }
+    val forMw2 = listOf("Campaign", "Multiplayer", "Mw2", "Cod4", "Aw", "Bo3", "Waw", "Bo1", "Ghosts", "Bo2").any { name.contains(it) }
     if (forMw2 && (name.contains("Assets") || name.contains("lint", ignoreCase = true))) dependsOn(bundledDriverAssets)
 }
 
@@ -749,7 +788,7 @@ val driverCatalog = tasks.register<Sync>("driverCatalogAssets") {
     into(File(driverCatalogAssets, "drivers"))
 }
 tasks.configureEach {
-    val forAnApp = listOf("Campaign", "Multiplayer", "Mw3", "Mw2", "Cod4", "Aw", "Bo3", "Waw", "Bo1", "Ghosts").any { name.contains(it) }
+    val forAnApp = listOf("Campaign", "Multiplayer", "Mw3", "Mw2", "Cod4", "Aw", "Bo3", "Waw", "Bo1", "Ghosts", "Bo2").any { name.contains(it) }
     if (forAnApp && (name.contains("Assets") || name.contains("lint", ignoreCase = true))) dependsOn(driverCatalog)
 }
 
@@ -889,6 +928,37 @@ val kitGames = mapOf(
             KitTitle("ghostsmp", "default_mp.xex", listOf("342ac383bdcee178666c5f1cab39e32b51744bf2e8d06c5a6741da45164b8c1c"),
                 "GHOSTSMP.toml", "ghostsmp_switch_tables.toml", "ppc_ghosts_mp",
                 listOf("AW_TITLE=1", "AW_TITLE_MP=1", "GHOSTS_TITLE=1", "GHOSTS_TITLE_MP=1", "MW3_TITLE=1"), versions = listOf(5)),
+        ),
+        // The instructions the configuration replaces by calls (CMakeLists.txt).
+        listOf("runtime/recomp/ppc_extra_instructions.cpp"),
+        inTextTables = true,
+    ),
+    // The executables are the disc's, two: the campaign's and the multiplayer's
+    // with the Zombies. The generated code needs the counting branches that
+    // leave their function (tools/ctr_branch_extents.py) found as well, which
+    // the kit's steps do not do yet (docs/BO2-BRINGUP.md): the game package is
+    // built on the PC from the tree recomp.sh makes until they do. The two
+    // titles after the disc's are what title update 18 makes of the disc's
+    // executables (docs/BO2-BRINGUP.md): built only while the player's update
+    // package is in the dlc folder, from the disc's executables and that package,
+    // and they have no SHA-256 here, as Advanced Warfare's multiplayer for its
+    // update has none: the runtime checks the image the patch makes
+    // (runtime/install/install.cpp: kUpdateImageSha256, MakeUpdatedExecutable).
+    "bo2" to KitGame(
+        "bo2/tu0",
+        listOf(
+            KitTitle("bo2", "default.xex", listOf("3b679d48bfee1d2fdd6fdb826bd30481607c45307fd74aaa949045182ab3b3f4"),
+                "BO2.toml", "bo2_switch_tables.toml", "ppc_bo2", listOf("BO1_TITLE=1", "BO2_TITLE=1", "MW3_TITLE=1", "PPC_EXTRA_GENERAL=1"), versions = listOf(2)),
+            KitTitle("bo2mp", "default_mp.xex", listOf("f6827cbbef86b18728097114f772f48961a84e4d67f3aa754df37c0284ee74f6"),
+                "BO2MP.toml", "bo2mp_switch_tables.toml", "ppc_bo2_mp",
+                listOf("BO1_TITLE=1", "BO1_TITLE_MP=1", "BO2_TITLE=1", "BO2_TITLE_MP=1", "MW3_TITLE=1", "PPC_EXTRA_GENERAL=1"), versions = listOf(2)),
+            KitTitle("bo2tu18", "default.xex", emptyList(),
+                "BO2.tu18.toml", "bo2_switch_tables.tu18.toml", "ppc_bo2_tu18",
+                listOf("BO1_TITLE=1", "BO2_TITLE=1", "BO2_TITLE_TU18=1", "MW3_TITLE=1", "PPC_EXTRA_GENERAL=1"), updateFolder = "bo2/tu18"),
+            KitTitle("bo2mptu18", "default_mp.xex", emptyList(),
+                "BO2MP.tu18.toml", "bo2mp_switch_tables.tu18.toml", "ppc_bo2_mp_tu18",
+                listOf("BO1_TITLE=1", "BO1_TITLE_MP=1", "BO2_TITLE=1", "BO2_TITLE_MP=1", "BO2_TITLE_TU18=1", "MW3_TITLE=1", "PPC_EXTRA_GENERAL=1"),
+                updateFolder = "bo2/tu18"),
         ),
         // The instructions the configuration replaces by calls (CMakeLists.txt).
         listOf("runtime/recomp/ppc_extra_instructions.cpp"),
