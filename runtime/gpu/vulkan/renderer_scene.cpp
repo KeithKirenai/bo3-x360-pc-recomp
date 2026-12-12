@@ -137,10 +137,10 @@ namespace vk::renderer::detail
 #ifdef MW2_ANDROID
             adrenoGen1 = android::perf::Adreno6xxGen1();
 #endif
-            const uint64_t defaultFloor = g.smallMaliFrame ? kSmallMaliFloor :
+            const uint64_t defaultFloor = g.maliFloor ? kSmallMaliFloor :
                 scene_share::DefaultFloor(adrenoGen1, device.vendorID == kArm, frame == render::kSmallFrame);
             const uint64_t floor = env::Number("MW2_SCENE_FLOOR", defaultFloor);
-            scene.usualLevels = g.smallMaliFrame ? scene_share::LevelFor(kSmallMaliFloor) + 1 :
+            scene.usualLevels = g.maliFloor ? scene_share::LevelFor(kSmallMaliFloor) + 1 :
                 scene_share::kUsualLevels;
             const scene_share::Steps steps = scene_share::Plan(floor, uint32_t(std::min<uint64_t>(ceiling, 100)));
             scene.levels = steps.levels;

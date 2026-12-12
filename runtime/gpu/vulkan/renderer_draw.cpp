@@ -669,10 +669,8 @@ namespace vk::renderer::detail
     bool ColourOnlyFrameDraw(const gpu::RegisterFile& r, uint32_t pitch, uint32_t samples,
                              const shader::Translation& pixel)
     {
-#if !defined(COD4_TITLE) || defined(COD4_TITLE_MP)
-        return false;
-#endif
-        if (pitch != g.maliFramePitch || samples || pixel.writesDepth) return false;
+        // A scene as wide as the frame (a title with no scene of its own) shares the frame's surfaces' pitch: its draws use depth.
+        if (pitch != g.maliFramePitch || (g.scene.on && pitch == g.scene.pitch) || samples || pixel.writesDepth) return false;
         const gpu::DepthControl depth{ r[gpu::RB_DEPTHCONTROL] };
         // The format also determines the units of depth bias, even with
         // depth testing off: don't remove it from a draw that asks for bias.
@@ -1332,7 +1330,8 @@ void vk::renderer::detail::DrawInSlot(const gpu::RegisterFile& r, const DrawCall
     colourTarget->drawnWidth = depthTarget->drawnWidth = ofScene ? g.scene.drawnWidth : 0;
     colourTarget->drawnHeight = depthTarget->drawnHeight = ofScene ? g.scene.drawnHeight : 0;
     const VkImageView passDepth = colourOnly ? VK_NULL_HANDLE : depthTarget->view;
-    if (colourTarget->view != g.currentColour || passDepth != g.currentDepth)
+    const bool opensInstance = colourTarget->view != g.currentColour || passDepth != g.currentDepth;
+    if (opensInstance)
     {
         gpu::detail::SetCurrentDrawStage("Draw_BeginRendering");
         if (diag::kOn && TracePasses() && DiagnoseHere() && g.passFrames <= TracePasses())
@@ -1352,6 +1351,12 @@ void vk::renderer::detail::DrawInSlot(const gpu::RegisterFile& r, const DrawCall
         BeginRendering(*colourTarget, colourOnly ? nullptr : depthTarget, passWidth, passHeight);
     }
     else if (g.passUnsure) ResumeRendering();
+    {
+        const gpu::DepthControl depthControl{ r[gpu::RB_DEPTHCONTROL] };
+        PassTimesDraw(*colourTarget, !colourOnly, depthControl.ZEnable() || depthControl.ZWrite() ||
+                      depthControl.StencilEnable() || pixel->translation.writesDepth,
+                      !r[gpu::RB_COLOR_MASK], topology == VK_PRIMITIVE_TOPOLOGY_POINT_LIST, opensInstance);
+    }
 
     if (Timing())
         g.setupNanoseconds += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(

@@ -270,15 +270,23 @@ bool vk::renderer::Initialise()
         g.stencilUnresolved = depthResolve && (resolve.independentResolveNone || resolve.independentResolve);
         {
             constexpr uint32_t kArm = 0x13B5;
-#if defined(COD4_TITLE) && !defined(COD4_TITLE_MP)
-            g.smallMaliFrame = properties.vendorID == kArm && SmallMali() &&
-                               !vk::pipeline::LegacyMode() && render::Frame() == render::kSmallFrame;
+            const bool smallMali = properties.vendorID == kArm && SmallMali() && !vk::pipeline::LegacyMode();
+            g.smallMaliFrame = smallMali && render::Frame() == render::kSmallFrame;
+            // On by default for the titles measured on a K56 (Call of Duty 4, Modern Warfare 2 and 3, World at War, Black Ops); Advanced
+            // Warfare, Ghosts and Black Ops III have not been, and take it only where MW2_MALI_FRAME_PASS=1 asks.
+#if defined(AW_TITLE) || defined(BO3_TITLE)
+            constexpr bool framePassByDefault = false;
+#else
+            constexpr bool framePassByDefault = true;
+#endif
             const char* const framePass = env::Text("MW2_MALI_FRAME_PASS");
-            g.maliFramePitch = g.smallMaliFrame && (!framePass || env::Flag("MW2_MALI_FRAME_PASS"))
-                ? render::kSmallFrame.width : 0;
+            g.maliFramePitch = smallMali && (framePass ? env::Flag("MW2_MALI_FRAME_PASS") : framePassByDefault)
+                ? render::Frame().width : 0;
             if (g.maliFramePitch)
-                LOGI("renderer: CoD4's small Mali frame draws without unused depth/stencil (%s)",
-                     framePass ? "MW2_MALI_FRAME_PASS" : "default");
+                LOGI("renderer: the small Mali's %ux%u frame draws without unused depth/stencil (%s)",
+                     render::Frame().width, render::Frame().height, framePass ? "MW2_MALI_FRAME_PASS" : "default");
+#if defined(COD4_TITLE) && !defined(COD4_TITLE_MP)
+            g.maliFloor = g.smallMaliFrame;
 #endif
             const char* const asked = env::Text("MW2_TIGHT_PASSES");
             g.tightPasses = asked ? env::Flag("MW2_TIGHT_PASSES") : properties.vendorID == kArm;
