@@ -330,6 +330,9 @@ The code in this repository is licensed under the
 from are. Third-party components keep their own licences
 ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
+The copyright lines and a request to credit the project are in
+[NOTICE](NOTICE).
+
 ## Disclaimer
 
 This is an unofficial fan project. It is not affiliated with, endorsed by or
