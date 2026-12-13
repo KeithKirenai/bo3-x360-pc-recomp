@@ -222,6 +222,24 @@ class Prefs(context: Context) {
             .putInt(KEY_PICTURE_SHAPE, value.coerceIn(PictureShape.WIDE, PictureShape.FOUR_THREE)).apply()
 
     /**
+     * The Screen setting (Settings, Graphics; the in-game menu): one control
+     * combining the picture's shape ([PictureShape.screenShape]) with whether
+     * the picture is fitted to the screen or stretched to fill it
+     * ([PictureShape.screenFill]). It is only a view over [pictureShape] and
+     * [fillScreen] above -- the same two things the runtime (MW2_PICTURE_43)
+     * and the surface sizing read -- so nothing new is stored and an old save,
+     * or a downgrade that reads the old keys, still works. A title that does
+     * not offer 4:3 keeps its shape wide whatever the stop.
+     */
+    var screenMode: Int
+        get() = PictureShape.screenMode(pictureShape, fillScreen)
+        set(value) {
+            val mode = value.coerceIn(0, PictureShape.SCREEN_COUNT - 1)
+            pictureShape = PictureShape.screenShape(mode)
+            fillScreen = PictureShape.screenFill(mode)
+        }
+
+    /**
      * Once per install: a saved cap goes, so the screen's own rate takes
      * over. Before the cap followed the screen, the settings screen and the
      * old 60 FPS lock saved the old defaults (30 for Modern Warfare 3 on an

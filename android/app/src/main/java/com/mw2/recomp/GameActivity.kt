@@ -1809,8 +1809,15 @@ class GameActivity : AppCompatActivity(), NativeListener {
         })
 
         rows.add(GameMenu.Choice(getString(R.string.menu_stats), onOff(), if (prefs.showStats) 1 else 0) { setStats(it == 1) })
-        rows.add(GameMenu.Choice(getString(R.string.menu_fill_screen), onOff(), if (prefs.fillScreen) 1 else 0) {
-            prefs.fillScreen = it == 1
+        val screenChoices = if (Title.hasPictureShape) listOf(
+            getString(R.string.screen_wide_fit), getString(R.string.screen_wide_fill),
+            getString(R.string.screen_4_3_fit), getString(R.string.screen_4_3_fill),
+        ) else listOf(getString(R.string.screen_wide_fit), getString(R.string.screen_wide_fill))
+        rows.add(GameMenu.Choice(
+            getString(R.string.menu_screen), screenChoices,
+            prefs.screenMode.coerceAtMost(screenChoices.lastIndex), afterRestart = true,
+        ) {
+            prefs.screenMode = it
             resizeSurface()
         })
 

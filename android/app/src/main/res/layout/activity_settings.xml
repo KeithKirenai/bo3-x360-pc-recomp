@@ -345,12 +345,23 @@
                     android:layout_height="wrap_content"
                     android:text="@string/achievement_sound_hint" />
 
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/fill_screen"
-                    style="@style/SettingSwitch"
+                <TextView
+                    android:id="@+id/screen_label"
+                    style="@style/SettingLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <SeekBar
+                    android:id="@+id/screen"
+                    style="@style/SettingSeek"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    style="@style/SettingHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/fill_screen" />
+                    android:text="@string/screen_hint" />
 
                 <TextView
                     android:id="@+id/texture_label"
@@ -542,24 +553,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/small_gpu_hint" />
 
-                <TextView
-                    android:id="@+id/picture_shape_label"
-                    style="@style/SettingLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <SeekBar
-                    android:id="@+id/picture_shape"
-                    style="@style/SettingSeek"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <TextView
-                    android:id="@+id/picture_shape_hint"
-                    style="@style/SettingHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/picture_shape_hint" />
 
                 <TextView
                     android:id="@+id/depth_of_field_label"

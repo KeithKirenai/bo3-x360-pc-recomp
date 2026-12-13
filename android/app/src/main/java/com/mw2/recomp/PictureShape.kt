@@ -19,6 +19,38 @@ object PictureShape {
     /** The 4:3 mode, pillarboxed. */
     const val FOUR_THREE = 1
 
+    // The Screen setting (Settings, Graphics; the in-game menu) as one control
+    // over the two things it combines: the picture's shape and whether the
+    // picture is fitted to the screen or stretched to fill it. mode = shape * 2
+    // + fill, so each stop reads as the pair it is and nothing new is stored:
+    // Prefs.screenMode is a view over pictureShape and fillScreen, which is what
+    // the runtime (MW2_PICTURE_43) and the surface sizing already read.
+
+    /** 16:9, fitted to the screen between black bars as the shapes need. The default. */
+    const val SCREEN_WIDE_FIT = 0
+
+    /** 16:9, stretched to the edges of the screen. */
+    const val SCREEN_WIDE_FILL = 1
+
+    /** The game's own 4:3 mode, fitted to the screen between black bars at the sides. */
+    const val SCREEN_4_3_FIT = 2
+
+    /** The game's own 4:3 mode, stretched to the edges of the screen. */
+    const val SCREEN_4_3_FILL = 3
+
+    /** The number of Screen stops, for the SeekBar's max and the menu's list. */
+    const val SCREEN_COUNT = 4
+
+    /** The shape a Screen stop keeps: [WIDE] or [FOUR_THREE]. */
+    fun screenShape(mode: Int): Int = (mode / 2).coerceIn(WIDE, FOUR_THREE)
+
+    /** Whether a Screen stop stretches the picture to the edges. */
+    fun screenFill(mode: Int): Boolean = mode % 2 == 1
+
+    /** The Screen stop for a shape and a fill choice. */
+    fun screenMode(shape: Int, fill: Boolean): Int =
+        shape.coerceIn(WIDE, FOUR_THREE) * 2 + (if (fill) 1 else 0)
+
     /**
      * The switch, in the order [GameActivity] sets them: "1" for 4:3 where the
      * title offers it, else empty, which the runtime takes as unset

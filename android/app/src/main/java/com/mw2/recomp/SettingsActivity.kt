@@ -120,7 +120,7 @@ class SettingsActivity : AppCompatActivity() {
         prefs = Prefs(this)
         colorValues(
             R.id.resolution_label, R.id.render_scale_label, R.id.detail_label, R.id.fps_limit_label,
-            R.id.sun_shadows_label, R.id.small_gpu_label, R.id.picture_shape_label, R.id.scene_label, R.id.driver_label, R.id.fov_label, R.id.texture_label,
+            R.id.sun_shadows_label, R.id.small_gpu_label, R.id.screen_label, R.id.scene_label, R.id.driver_label, R.id.fov_label, R.id.texture_label,
             R.id.touch_look_label, R.id.touch_look_vertical_label, R.id.touch_look_aiming_label, R.id.gyro_label,
             R.id.gyro_sensitivity_label, R.id.bot_count_label, R.id.bot_skill_label,
             R.id.match_gravity_label, R.id.match_speed_label, R.id.match_jump_label,
@@ -259,7 +259,6 @@ class SettingsActivity : AppCompatActivity() {
         switch(R.id.stats, prefs.showStats) { prefs.showStats = it }
         switch(R.id.achievement_popups, prefs.achievementPopups) { prefs.achievementPopups = it }
         switch(R.id.achievement_sound, prefs.achievementSound) { prefs.achievementSound = it }
-        switch(R.id.fill_screen, prefs.fillScreen) { prefs.fillScreen = it }
 
         val textureLabel: TextView = findViewById(R.id.texture_label)
         val texture: SeekBar = findViewById(R.id.texture_budget)
@@ -772,21 +771,21 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.driver_other).setOnClickListener {
             startActivity(Intent(this, DriverActivity::class.java))
         }
-        // 16:9, 4:3: read when the game starts. The row is the titles' that offer the 4:3 mode (Title.hasPictureShape).
-        val pictureShapeLabel: TextView = findViewById(R.id.picture_shape_label)
-        val pictureShape: SeekBar = findViewById(R.id.picture_shape)
-        pictureShape.max = PictureShape.FOUR_THREE
-        pictureShape.setOnSeekBarChangeListener(object : Simple() {
+        // Screen: the picture's shape (16:9/4:3) and whether it is fitted to the
+        // screen or stretched to fill it, as one control (PictureShape's screen
+        // stops over Prefs.pictureShape and Prefs.fillScreen). The shape is read
+        // when the game starts; the fill resizes the surface in game. Titles that
+        // do not offer the 4:3 mode (Title.hasPictureShape) only get the 16:9 stops.
+        val screenLabel: TextView = findViewById(R.id.screen_label)
+        val screen: SeekBar = findViewById(R.id.screen)
+        screen.max = if (Title.hasPictureShape) PictureShape.SCREEN_COUNT - 1 else PictureShape.SCREEN_WIDE_FILL
+        screen.progress = prefs.screenMode
+        screen.setOnSeekBarChangeListener(object : Simple() {
             override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
-                pictureShapeLabel.text = pictureShapeText(value)
-                if (fromUser) prefs.pictureShape = value
+                screenLabel.text = screenText(value)
+                if (fromUser) prefs.screenMode = value
             }
         })
-        if (!Title.hasPictureShape) {
-            listOf(R.id.picture_shape_label, R.id.picture_shape, R.id.picture_shape_hint).forEach {
-                findViewById<android.view.View>(it).visibility = android.view.View.GONE
-            }
-        }
         findViewById<Button>(R.id.reset_graphics).setOnClickListener {
             prefs.resetGraphics()
             showGraphics()
@@ -794,9 +793,16 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun pictureShapeText(choice: Int): String = getString(
-        R.string.picture_shape,
-        getString(if (choice == PictureShape.FOUR_THREE) R.string.picture_shape_4_3 else R.string.picture_shape_16_9),
+    private fun screenText(mode: Int): String = getString(
+        R.string.screen,
+        getString(
+            when (mode) {
+                PictureShape.SCREEN_WIDE_FILL -> R.string.screen_wide_fill
+                PictureShape.SCREEN_4_3_FIT -> R.string.screen_4_3_fit
+                PictureShape.SCREEN_4_3_FILL -> R.string.screen_4_3_fill
+                else -> R.string.screen_wide_fit
+            },
+        ),
     )
 
     private fun depthOfFieldText(on: Boolean): String =
@@ -849,9 +855,9 @@ class SettingsActivity : AppCompatActivity() {
         depthOfField.progress = if (prefs.depthOfField) 1 else 0
         findViewById<TextView>(R.id.depth_of_field_label).text = depthOfFieldText(prefs.depthOfField)
 
-        val pictureShape: SeekBar = findViewById(R.id.picture_shape)
-        pictureShape.progress = prefs.pictureShape
-        findViewById<TextView>(R.id.picture_shape_label).text = pictureShapeText(prefs.pictureShape)
+        val screen: SeekBar = findViewById(R.id.screen)
+        screen.progress = prefs.screenMode
+        findViewById<TextView>(R.id.screen_label).text = screenText(prefs.screenMode)
 
         val renderScale: SeekBar = findViewById(R.id.render_scale)
         renderScale.progress = (prefs.renderScale - 1).coerceIn(0, 2)
