@@ -93,7 +93,11 @@ jobs:
       - name: Fetch the dependencies that are not vendored
         run: |
           # Mesa's build tools, for the Android 10 Turnip (android/build_turnip.sh).
-          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build bison flex glslang-tools > /dev/null
+          # One unreachable apt repository must not silently skip the install: `update && install`
+          # skips the install when the update fails, and set -e stays quiet on the left of &&.
+          # The install reads the runner image's cached package lists on its own.
+          sudo apt-get update -qq > /dev/null || true
+          sudo apt-get install -y -qq ninja-build bison flex glslang-tools > /dev/null
           python3 -m pip install --quiet meson==1.12.1 mako pyyaml packaging
           REQUIRE_TURNIP_API29=1 bash android/fetch_deps.sh
 
