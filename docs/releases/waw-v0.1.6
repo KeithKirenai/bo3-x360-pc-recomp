@@ -1,0 +1,15 @@
+Call of Duty: World at War for Android v0.1.6
+
+Nothing is rebuilt: update the app and play. Your game code, saves and settings are kept.
+
+New
+- Screen: one control for the picture's shape and fit -- 16:9 or 4:3, fit to screen or fill it -- in Settings > Graphics and in the in-game menu. Titles without a 4:3 mode only get the two 16:9 stops. Nothing new is stored: old saves and downgrades still read.
+- On a small Mali (one or two shader cores, such as the Skyth K56): the frame draws without an unused depth/stencil surface. Measured in a Semper Fi run on the K56: +0.9% frames a second (inside the scatter), and the graphics chip 1.5 ms lighter a frame. MW2_MALI_FRAME_PASS=0 restores the old layout.
+
+Known issues
+- On a Mali-G57 (Skyth K56) it runs at about 16 FPS in Semper Fi.
+- No level was played to its end; sound was not judged by ear.
+- Not yet tried: Adreno 8xx, Adreno 615 to 619, Android 10 with an Adreno 6xx.
+- No network at the start: Xbox LIVE needs a restart once it is back.
+
+Official downloads are only on GitHub Releases. Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision, Treyarch or Microsoft.

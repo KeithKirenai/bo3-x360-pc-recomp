@@ -1,0 +1,15 @@
+Call of Duty: Black Ops for Android v0.1.6
+
+Nothing is rebuilt: update the app and play. Your game code, saves and settings are kept.
+
+New
+- Screen: one control for the picture's shape and fit -- 16:9 or 4:3, fit to screen or fill it -- in Settings > Graphics and in the in-game menu. Titles without a 4:3 mode only get the two 16:9 stops. Nothing new is stored: old saves and downgrades still read.
+- On a small Mali (one or two shader cores, such as the Skyth K56): the frame draws without an unused depth/stencil surface. Measured in five paired Operation 40 runs on the K56: +3.1% frames a second (12.18 -> 12.56), and the graphics chip 2.45 ms lighter a frame. MW2_MALI_FRAME_PASS=0 restores the old layout.
+
+Known issues
+- On a 6 GB small-Mali phone, Operation 40's first visit can be closed by Android's low-memory killer (the game reaches 3.84 GB); the second visit plays.
+- On a Mali-G57 (Skyth K56) it runs at about 12 to 13 FPS.
+- No level was played to its end; sound was not judged by ear.
+- No network at the start: Xbox LIVE needs a restart once it is back.
+
+Official downloads are only on GitHub Releases. Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision, Treyarch or Microsoft.

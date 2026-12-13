@@ -1,0 +1,17 @@
+Modern Warfare 2 for Android v0.1.23
+
+Nothing is rebuilt: update the app and play. Your game code, saves and settings are kept.
+
+New
+- Screen: one control for the picture's shape and fit -- 16:9 or 4:3, fit to screen or fill it -- in Settings > Graphics and in the in-game menu. Titles without a 4:3 mode only get the two 16:9 stops. Nothing new is stored: old saves and downgrades still read.
+- On a small Mali (one or two shader cores, such as the Skyth K56): the frame draws without an unused depth/stencil surface. Measured in a campaign run on the K56: +8.7% frames a second (32.15 -> 34.95, paired runs), and the graphics chip 2.56 ms lighter a frame. MW2_MALI_FRAME_PASS=0 restores the old layout.
+
+Known issues
+- Not yet tried: Adreno 8xx, Adreno 615 to 619, Android 10 with an Adreno 6xx.
+- The Mali fixes were tried on one Mali-G57 phone, none on a MediaTek.
+- No network at the start: Xbox LIVE needs a restart once it is back.
+- Snapdragon 8 Gen 2: a garbled picture was reported; not reproduced.
+- In matches the minimap can show as a grey tile at times (AYN Thor).
+- Map packs are experimental.
+
+Official downloads are only on GitHub Releases. Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision or Microsoft.

@@ -1,0 +1,14 @@
+Call of Duty 4: Modern Warfare for Android v0.1.18
+
+Nothing is rebuilt: update the app and play. Your game code, saves and settings are kept.
+
+New
+- Screen: one control for the picture's shape and fit -- 16:9 or 4:3, fit to screen or fill it -- in Settings > Graphics and in the in-game menu. Titles without a 4:3 mode only get the two 16:9 stops. Nothing new is stored: old saves and downgrades still read.
+- On a small Mali (one or two shader cores, such as the Skyth K56): multiplayer's frame now draws without an unused depth/stencil surface, as the campaign's already did -- its frame passes took 7.50 ms, now 4.84 ms. MW2_MALI_FRAME_PASS=0 restores the old layout.
+
+Known issues
+- The scene may step down to 50% under GPU load on a small Mali (a setting keeps 42% for its coarser distant edges).
+- Not yet tried: Adreno 8xx, Adreno 615 to 619, Android 10 with an Adreno 6xx.
+- No network at the start: Xbox LIVE needs a restart once it is back.
+
+Official downloads are only on GitHub Releases. Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision or Microsoft.

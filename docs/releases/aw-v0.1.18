@@ -1,0 +1,15 @@
+Call of Duty: Advanced Warfare for Android v0.1.18
+
+Nothing is rebuilt: update the app and play. Your game code, saves and settings are kept.
+
+New
+- Screen: one control for the picture's shape and fit -- 16:9 or 4:3, fit to screen or fill it -- in Settings > Graphics and in the in-game menu. Titles without a 4:3 mode only get the two 16:9 stops. Nothing new is stored: old saves and downgrades still read.
+- On a small Mali (one or two shader cores, such as the Skyth K56): the frame draws without an unused depth/stencil surface. Measured in an ABBA run over the Seoul campaign on the K56: +6.1% frames a second (24.14 -> 25.61), the over-50 ms jank 34% -> 13.4% and the median frame 47.3 -> 33.8 ms. MW2_MALI_FRAME_PASS=0 restores the old layout.
+
+Known issues
+- On a Mali-G57 (Skyth K56) it runs at about 17 to 26 FPS.
+- No level was played to its end; sound was not judged by ear.
+- Not yet tried: Adreno 8xx, Adreno 615 to 619, Android 10 with an Adreno 6xx.
+- No network at the start: Xbox LIVE needs a restart once it is back.
+
+Official downloads are only on GitHub Releases. Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision, Sledgehammer Games or Microsoft.
