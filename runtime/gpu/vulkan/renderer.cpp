@@ -272,9 +272,11 @@ bool vk::renderer::Initialise()
             constexpr uint32_t kArm = 0x13B5;
             const bool smallMali = properties.vendorID == kArm && SmallMali() && !vk::pipeline::LegacyMode();
             g.smallMaliFrame = smallMali && render::Frame() == render::kSmallFrame;
-            // On by default for the titles measured on a K56 (Call of Duty 4, Modern Warfare 2 and 3, World at War, Black Ops); Advanced
-            // Warfare, Ghosts and Black Ops III have not been, and take it only where MW2_MALI_FRAME_PASS=1 asks.
-#if defined(AW_TITLE) || defined(BO3_TITLE)
+            // On by default for the titles measured on a K56 (Call of Duty 4, Modern Warfare 2 and 3, World at War, Black Ops, and
+            // Advanced Warfare — the last by an ABBA run on Seoul, six per cent and two thirds less jank); Ghosts and Black Ops III
+            // have not been measured, and take it only where MW2_MALI_FRAME_PASS=1 asks.
+            // Ghosts builds define AW_TITLE too, so it is named here to stay out of the default.
+#if defined(BO3_TITLE) || defined(GHOSTS_TITLE)
             constexpr bool framePassByDefault = false;
 #else
             constexpr bool framePassByDefault = true;
