@@ -1,11 +1,14 @@
 [![Latest release](https://img.shields.io/github/v/release/yassinsolim/bo3-recomp?label=release)](https://github.com/yassinsolim/bo3-recomp/releases/latest) [![Downloads](https://img.shields.io/github/downloads/yassinsolim/bo3-recomp/total?label=downloads)](https://github.com/yassinsolim/bo3-recomp/releases) [![Join our Discord](https://img.shields.io/badge/Discord-join%20our%20server-5865F2?logo=discord&logoColor=white)](https://yassin.app/discord) **Help, news and requests: [join our Discord](https://yassin.app/discord).**
 
-# BO3 Recompiled: Call of Duty: Black Ops III on Android
+# BO3 Recompiled (PC Port): Call of Duty: Black Ops III (Xbox 360) on Windows PC
+
+> **This is a Windows PC port fork of [yassinsolim/bo3-recomp](https://github.com/yassinsolim/bo3-recomp).** It runs the **last-gen Xbox 360 (2015) version** of *Call of Duty: Black Ops III* natively on **Windows PC** (Vulkan, x86-64)—not the official next-gen PC release—made possible thanks to the original [BO3 Recompiled](https://github.com/yassinsolim/bo3-recomp) project and [XenonRecomp](https://github.com/hedge-dev/XenonRecomp). Jump to **[Windows PC Port (This Fork)](#windows-pc-port-this-fork)** or **[docs/PC-SETUP.md](docs/PC-SETUP.md)** to build on PC.
+
 [![Black Ops III running natively on an AYN Thor: the flyover that opens Shadows of Evil, then the start of a solo game](docs/media/bo3-cutscene.avif)](https://github.com/yassinsolim/bo3-recomp/releases/latest)
 
 *Recorded on an AYN Thor, played from the author's own disc: the rainy city flyover that opens Shadows of Evil, then the player's starting alley in a solo Zombies game, 105 FPS on average there (the app's own counter, top left).*
 
-A native Android port of *Call of Duty: Black Ops III*, recompiled from
+A native Android port (and Windows PC port in this fork) of *Call of Duty: Black Ops III*, recompiled from
 **your own Xbox 360 disc and title update**: the multiplayer and the zombies
 in one app. It is not an emulator and nothing is streamed: the console's code
 is translated ahead of time by [XenonRecomp](https://github.com/hedge-dev/XenonRecomp)
@@ -22,13 +25,17 @@ the least played: **read [Known limits](#known-limits) before you start**.
 
 ## Windows PC Port (This Fork)
 
-This fork adds turnkey **Windows PC build, installer, and launcher support** for both Multiplayer (`bo3.exe`) and Zombies (`bo3zm.exe`):
+This fork extends [yassinsolim/bo3-recomp](https://github.com/yassinsolim/bo3-recomp) with turnkey **Windows PC build, installer, and launcher support** for the **last-gen Xbox 360 version** of *Black Ops III*—both Multiplayer (`bo3.exe`) and Zombies (`bo3zm.exe`):
 
 - **GUI installer:** Run [`Install-BO3-PC.cmd`](Install-BO3-PC.cmd) to pick your Xbox 360 `.iso` or GOD (`00007000`) folder and `4156091D` (TU5 + Compatibility Packs) folder, build automatically with portable `llvm-mingw` (no Visual Studio needed), and create a Desktop shortcut.
 - **GOD / SVOD extraction:** [`tools/xdvdfs.py`](tools/xdvdfs.py) reads Xbox 360 Games on Demand containers directly alongside `.iso` files.
 - **PC launcher & settings GUI:** `out\pc-bo3\Play Black Ops III.cmd` ([`setup/BO3Launcher.ps1`](setup/BO3Launcher.ps1)) with *Potato (360p)* through *Best (1440p)* presets, lower-end graphics options down to `640x360` / `35%` 3D scene scale, and **live `.env` option reloading** while the game runs.
 
 See **[docs/PC-SETUP.md](docs/PC-SETUP.md)** for full Windows setup instructions.
+
+---
+
+### Original Project README (yassinsolim/bo3-recomp — Android)
 
 **If it runs well for you, a star on GitHub helps others find it.** Questions, device reports and news: [our Discord](https://yassin.app/discord).
 
