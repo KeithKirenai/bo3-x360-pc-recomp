@@ -20,6 +20,16 @@ the least played: **read [Known limits](#known-limits) before you start**.
 > devices. **Never upload or share the game code package, the APKs built from
 > it, the extracted files or the generated code**: they contain the game.
 
+## Windows PC Port (This Fork)
+
+This fork adds turnkey **Windows PC build, installer, and launcher support** for both Multiplayer (`bo3.exe`) and Zombies (`bo3zm.exe`):
+
+- **GUI installer:** Run [`Install-BO3-PC.cmd`](Install-BO3-PC.cmd) to pick your Xbox 360 `.iso` or GOD (`00007000`) folder and `4156091D` (TU5 + Compatibility Packs) folder, build automatically with portable `llvm-mingw` (no Visual Studio needed), and create a Desktop shortcut.
+- **GOD / SVOD extraction:** [`tools/xdvdfs.py`](tools/xdvdfs.py) reads Xbox 360 Games on Demand containers directly alongside `.iso` files.
+- **PC launcher & settings GUI:** `out\pc-bo3\Play Black Ops III.cmd` ([`setup/BO3Launcher.ps1`](setup/BO3Launcher.ps1)) with *Potato (360p)* through *Best (1440p)* presets, lower-end graphics options down to `640x360` / `35%` 3D scene scale, and **live `.env` option reloading** while the game runs.
+
+See **[docs/PC-SETUP.md](docs/PC-SETUP.md)** for full Windows setup instructions.
+
 **If it runs well for you, a star on GitHub helps others find it.** Questions, device reports and news: [our Discord](https://yassin.app/discord).
 
 Other games: [Modern Warfare 3](https://github.com/yassinsolim/mw3-recomp)

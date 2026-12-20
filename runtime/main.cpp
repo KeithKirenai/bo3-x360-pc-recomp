@@ -31,6 +31,16 @@
 #include "report.h"
 #include "settings.h"
 #include "title_pulse.h"
+#ifndef MW2_ANDROID
+#include "live_options.h"
+#include "frame_rate.h"
+#ifdef MW2_HAVE_VULKAN
+#include "gpu/vulkan/sharpen.h"
+#include "gpu/vulkan/texture_cache.h"
+#endif
+#include <fstream>
+#include <unordered_map>
+#endif
 #if MW2_SPLIT_GAME
 #include "android/game_library.h"
 #endif
@@ -195,7 +205,8 @@ int mw2::Run(int argc, char** argv)
     platform::Initialise();
 
     // Before any switch is read, the log's among them.
-    const std::string kept = settings::Load(install::Folder(argc, argv) / ".env");
+    const std::filesystem::path envPath = install::Folder(argc, argv) / ".env";
+    const std::string kept = settings::Load(envPath);
 #ifdef MW2_ANDROID
     // The game folder's .env, for the graphics driver's variables
     // (FD_DEV_FEATURES, TU_DEBUG, ...) and the diagnostic and experiment
@@ -419,6 +430,121 @@ int mw2::Run(int argc, char** argv)
     // it starts in the meantime take its cores with them.
     platform::NoteMainThread();
     title_pulse::Start();
+#ifndef MW2_ANDROID
+    struct LiveEnvWatcher
+    {
+        std::filesystem::path path;
+        std::filesystem::file_time_type lastWrite{};
+        bool haveLastWrite = false;
+        std::unordered_map<std::string, std::string> values;
+        std::atomic<bool> stop{ false };
+        std::thread thread;
+
+        static std::unordered_map<std::string, std::string> ParseEnv(const std::filesystem::path& p)
+        {
+            std::unordered_map<std::string, std::string> out;
+            std::ifstream file(p);
+            for (std::string line; std::getline(file, line);)
+            {
+                while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+                const size_t eq = line.find('=');
+                if (eq == std::string::npos || line.rfind("MW2_", 0) != 0) continue;
+                out[line.substr(0, eq)] = line.substr(eq + 1);
+            }
+            return out;
+        }
+
+        static void Apply(const std::string& name, const std::string& text)
+        {
+            bool applied = true;
+            if (name == "MW2_FPS_LIMIT")
+            {
+                const uint32_t limit = text.empty() ? 60u : uint32_t(std::strtoul(text.c_str(), nullptr, 10));
+                frame_rate::SetLimit(limit);
+                if (limit) adaptive::PlayerSetLimit(limit);
+            }
+            else if (name == "MW2_FPS_AUTO")
+            {
+                if (!text.empty() && text != "0") adaptive::PlayerSetLimit(0);
+                else applied = false;
+            }
+            else if (name == "MW2_SHADOWS")
+                live::SetSunShadows(text.empty() ? -1 : text != "0");
+            else if (name == "MW2_DOF")
+                live::SetDepthOfField(text != "0");
+            else if (name == "MW2_FOV")
+            {
+                if (!text.empty()) applied = live::SetFieldOfView(std::strtod(text.c_str(), nullptr));
+                else applied = false;
+            }
+            else if (name == "MW2_LOD_BIAS")
+            {
+                if (!text.empty()) applied = live::SetDetailBias(std::strtod(text.c_str(), nullptr));
+                else applied = false;
+            }
+#ifdef MW2_HAVE_VULKAN
+            else if (name == "MW2_SHARPEN")
+                vk::sharpen::Set(text.empty() ? 0u : uint32_t(std::strtoul(text.c_str(), nullptr, 10)));
+            else if (name == "MW2_TEXTURE_BUDGET_MB")
+            {
+                const uint64_t mb = std::strtoull(text.c_str(), nullptr, 10);
+                if (mb > 0) vk::textures::SetBudget(mb << 20);
+                else applied = false;
+            }
+#endif
+            else if (name == "MW2_MOUSE_SENSITIVITY")
+                live::SetMouseSensitivity(text.empty() ? 5.0 : std::strtod(text.c_str(), nullptr));
+            else
+                applied = false;
+            if (applied) LOGI("live: %s=%s applied", name.c_str(), text.c_str());
+        }
+
+        explicit LiveEnvWatcher(const std::filesystem::path& p) : path(p)
+        {
+            std::error_code ec;
+            lastWrite = std::filesystem::last_write_time(path, ec);
+            haveLastWrite = !ec;
+            values = ParseEnv(path);
+            thread = std::thread([this] {
+                static const char* const kLiveKeys[] = {
+                    "MW2_FPS_LIMIT", "MW2_FPS_AUTO", "MW2_SHADOWS", "MW2_DOF",
+                    "MW2_FOV", "MW2_LOD_BIAS",
+#ifdef MW2_HAVE_VULKAN
+                    "MW2_SHARPEN", "MW2_TEXTURE_BUDGET_MB",
+#endif
+                    "MW2_MOUSE_SENSITIVITY"
+                };
+                while (!stop.load(std::memory_order_relaxed))
+                {
+                    for (int i = 0; i < 5 && !stop.load(std::memory_order_relaxed); ++i)
+                        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    if (stop.load(std::memory_order_relaxed)) break;
+                    std::error_code ec;
+                    const auto cur = std::filesystem::last_write_time(path, ec);
+                    if (ec) continue;
+                    if (haveLastWrite && cur == lastWrite) continue;
+                    haveLastWrite = true;
+                    lastWrite = cur;
+                    auto next = ParseEnv(path);
+                    for (const char* key : kLiveKeys)
+                    {
+                        const auto itOld = values.find(key);
+                        const auto itNew = next.find(key);
+                        const std::string oldVal = itOld == values.end() ? std::string() : itOld->second;
+                        const std::string newVal = itNew == next.end() ? std::string() : itNew->second;
+                        if (oldVal != newVal) Apply(key, newVal);
+                    }
+                    values.swap(next);
+                }
+            });
+        }
+        ~LiveEnvWatcher()
+        {
+            stop.store(true, std::memory_order_relaxed);
+            if (thread.joinable()) thread.join();
+        }
+    } liveEnv(envPath);
+#endif
     fn(ctx, guest::Base());
     LOGI("--------------------------------------------------");
     LOGI("guest returned, r3 = %08X", ctx.r3.u32);

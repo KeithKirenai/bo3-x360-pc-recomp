@@ -23,4 +23,6 @@ namespace live
     // Once a present: where the bias is two of the title's own settings
     // (Call of Duty 4's, model_detail.cpp), they are kept at it.
     void DetailAtPresent();
+    // MW2_MOUSE_SENSITIVITY (kernel/input.cpp): live mouse sensitivity update.
+    void SetMouseSensitivity(double sensitivity);
 }

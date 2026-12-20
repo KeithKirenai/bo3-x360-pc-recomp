@@ -5,6 +5,7 @@ disk: what is in a folder, and Advanced Warfare's update's patch out of it.
     tools/aw_dlc.py <folder>                 # the packages there, one a line
     tools/aw_dlc.py <folder> --title <id>    # another game's: 415608CB, 41560817, 415607E6
     tools/aw_dlc.py <folder> --patch <file>  # and the title update's default_mp.xexp, written to <file>
+    tools/aw_dlc.py <folder> --title <id> --patch <file> --patch-name <name>
 
 The folder is the console's Content\\0000000000000000\\<title id> (41560914,
 Advanced Warfare's, unless --title names another), or its 00000002 (the map
@@ -73,7 +74,7 @@ def header(path, wanted):
 
 def main():
     arguments = sys.argv[1:]
-    options = {"--title": f"{AW_TITLE:08X}", "--patch": None}
+    options = {"--title": f"{AW_TITLE:08X}", "--patch": None, "--patch-name": "default_mp.xexp"}
     while len(arguments) >= 3 and arguments[-2] in options:
         options[arguments[-2]] = arguments[-1]
         del arguments[-2:]
@@ -108,9 +109,10 @@ def main():
         if not updates:
             raise SystemExit(f"no title update's package is there (the console keeps it in Content\\0000000000000000\\{wanted:08X}\\000B0000)")
         package = stfs.Package(updates[0])
-        patch = next((entry for entry in package.entries if package.path(entry).lower() == "default_mp.xexp"), None)
+        patch_name = options["--patch-name"]
+        patch = next((entry for entry in package.entries if package.path(entry).lower() == patch_name.lower()), None)
         if patch is None:
-            raise SystemExit(f"{updates[0]} has no default_mp.xexp")
+            raise SystemExit(f"{updates[0]} has no {patch_name}")
         with open(options["--patch"], "wb") as out:
             out.write(package.read(patch))
 

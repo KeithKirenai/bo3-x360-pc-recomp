@@ -122,7 +122,7 @@ setup\setup.cmd -Game mw2 -Iso "D:\Games\MW2.iso" -Install
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('mw3', 'mw2', 'cod4', 'aw', 'waw', 'bo1', 'ghosts')][string]$Game = 'mw3',
+    [ValidateSet('mw3', 'mw2', 'cod4', 'aw', 'waw', 'bo1', 'ghosts', 'bo3')][string]$Game = 'mw3',
     [string]$Iso,
     [string]$InstallIso,
     [string]$Dlc,
@@ -216,7 +216,8 @@ $Ghosts = $Game -eq 'ghosts'
 $Aw = $Game -eq 'aw' -or $Ghosts
 $Waw = $Game -eq 'waw'
 $Bo1 = $Game -eq 'bo1'
-$GameName = if ($Mw2) { 'Modern Warfare 2' } elseif ($Cod4) { 'Call of Duty 4: Modern Warfare' } elseif ($Ghosts) { 'Call of Duty: Ghosts' } elseif ($Aw) { 'Call of Duty: Advanced Warfare' } elseif ($Waw) { 'Call of Duty: World at War' } elseif ($Bo1) { 'Call of Duty: Black Ops' } else { 'Modern Warfare 3' }
+$Bo3 = $Game -eq 'bo3'
+$GameName = if ($Mw2) { 'Modern Warfare 2' } elseif ($Cod4) { 'Call of Duty 4: Modern Warfare' } elseif ($Ghosts) { 'Call of Duty: Ghosts' } elseif ($Aw) { 'Call of Duty: Advanced Warfare' } elseif ($Waw) { 'Call of Duty: World at War' } elseif ($Bo1) { 'Call of Duty: Black Ops' } elseif ($Bo3) { 'Call of Duty: Black Ops III' } else { 'Modern Warfare 3' }
 $Disc = "$Game/tu0"
 # Name is what the build calls the title (MW2_TITLE), Lib its library's name
 # (CMakeLists.txt, MW2_LIBRARY_NAME).
@@ -247,6 +248,14 @@ $Titles = if ($Mw2) { @{
             Tables = 'bo1_switch_tables.toml'; Files = 116; Jump = 190; Stepped = 8 }
     mp = @{ Name = 'bo1mp'; Lib = 'bo1mp'; Label = 'multiplayer'; Xex = 'default_mp'; Ppc = 'ppc_bo1_mp'; Toml = 'BO1MP.toml'
             Tables = 'bo1mp_switch_tables.toml'; Files = 125; Jump = 207; Stepped = 8 }
+} } elseif ($Bo3) { @{
+    # Both executables are patched with title update 5 into bo3/tu5/ before
+    # recompilation; the disc's own executables are extracted into bo3/tu0/
+    # first (docs/BO3-BRINGUP.md).
+    sp = @{ Name = 'bo3'; Lib = 'bo3'; Label = 'multiplayer'; Xex = 'default'; Folder = 'bo3/tu5'; Ppc = 'ppc_bo3'; Toml = 'BO3.toml'
+            Tables = 'bo3_switch_tables.toml'; Files = 203; Jump = 168; Stepped = 921 }
+    mp = @{ Name = 'bo3zm'; Lib = 'bo3zm'; Label = 'Zombies'; Xex = 'default_zm'; Folder = 'bo3/tu5'; Ppc = 'ppc_bo3_zm'; Toml = 'BO3ZM.toml'
+            Tables = 'bo3zm_switch_tables.toml'; Files = 202; Jump = 168; Stepped = 921 }
 } } elseif ($Ghosts) { @{
     # Stepped: 412 instructions of nine kinds in each executable, which the
     # configuration steps over (config/GHOSTS.toml, tools/extra_instructions.py).
@@ -381,6 +390,7 @@ function Test-Xex($python, $t) {
     if ($Aw) { return Exec $python @('tools/check_aw_xex.py', $xexRel) -Cwd $Repo }
     if ($Waw) { return Exec $python @('tools/check_waw_xex.py', $xexRel) -Cwd $Repo }
     if ($Bo1) { return Exec $python @('tools/check_bo1_xex.py', $xexRel) -Cwd $Repo }
+    if ($Bo3) { return Exec $python @('tools/check_bo3_xex.py', $xexRel) -Cwd $Repo }
     if (-not $Mw2) { return Exec $python @('tools/check_mw3_xex.py', $xexRel) -Cwd $Repo }
     $sha = Sha256Of (Join-Path $Repo $xexRel)
     if ($sha -ne $t.Sha) { throw "${xexRel}: SHA-256 $sha is not the Modern Warfare 2 disc's ($($t.Sha))" }
@@ -737,13 +747,28 @@ if ($Dlc -and $Aw -and 'mp' -in $PcKeys) { $PcKeys = @($PcKeys) + 'mp17' }
 
 # Each game's Windows game has a folder of its own: the disc's files are copied
 # into its game\, and two games' discs there would mix.
-$PcFolder = Join-Path $Out $(if ($Cod4) { 'pc-cod4' } elseif ($Ghosts) { 'pc-ghosts' } elseif ($Aw) { 'pc-aw' } elseif ($Waw) { 'pc-waw' } elseif ($Bo1) { 'pc-bo1' } elseif ($Mw2) { 'pc-mw2' } else { 'pc' })
+$PcFolder = Join-Path $Out $(if ($Cod4) { 'pc-cod4' } elseif ($Ghosts) { 'pc-ghosts' } elseif ($Aw) { 'pc-aw' } elseif ($Waw) { 'pc-waw' } elseif ($Bo1) { 'pc-bo1' } elseif ($Bo3) { 'pc-bo3' } elseif ($Mw2) { 'pc-mw2' } else { 'pc' })
+if ($Bo3 -and -not $Dlc) {
+    while (-not ($Dlc -and (Test-Path -LiteralPath $Dlc -PathType Container))) {
+        if ($Dlc) { Warn "no folder at $Dlc" }
+        if (-not $Interactive) {
+            throw 'Black Ops III requires -Dlc pointing to your 4156091D folder (Title Update 5 in 000B0000 and Compatibility Packs in 00000002).'
+        }
+        $Dlc = (Read-Answer 'Path to your Black Ops III 4156091D folder (with 000B0000 TU5 and 00000002 packs; you can drag it into this window)').Trim('"')
+    }
+}
+if ($Bo3 -and -not $Iso -and $Dlc -and (Test-Path -LiteralPath (Join-Path $Dlc '00007000') -PathType Container)) {
+    $Iso = Join-Path $Dlc '00007000'
+}
 $needIso = ($ForPc -and -not (Test-Path (Join-Path $PcFolder 'game\default.xex'))) -or
-           @($Keys | Where-Object { -not $Titles[$_].Folder -and -not (Test-Path (Join-Path $Repo "$Disc\$($Titles[$_].Xex).xex")) }).Count -gt 0 -or $PushIso
-while ($needIso -and -not ($Iso -and (Test-Path -LiteralPath $Iso -PathType Leaf))) {
-    if ($Iso) { Warn "no file at $Iso" }
-    if (-not $Interactive) { throw 'Give the disc image with -Iso <path>.' }
-    $Iso = (Read-Answer "Path to your $GameName disc image (.iso; you can drag the file into this window)").Trim('"')
+           @($Keys | Where-Object {
+               if ($Bo3) { -not (Test-Path (Join-Path $Repo "$Disc\$($Titles[$_].Xex).xex")) -and -not (Test-Path (Join-Path $Repo (XexOf $Titles[$_]))) }
+               else { -not $Titles[$_].Folder -and -not (Test-Path (Join-Path $Repo "$Disc\$($Titles[$_].Xex).xex")) }
+           }).Count -gt 0 -or $PushIso
+while ($needIso -and -not ($Iso -and (Test-Path -LiteralPath $Iso))) {
+    if ($Iso) { Warn "no file or GOD folder at $Iso" }
+    if (-not $Interactive) { throw 'Give the disc image (.iso) or GOD folder with -Iso <path>.' }
+    $Iso = (Read-Answer "Path to your $GameName disc image (.iso) or GOD folder (you can drag it into this window)").Trim('"')
 }
 if ($Iso) { $Iso = (Resolve-Path -LiteralPath $Iso).Path }
 # Advanced Warfare's install disc holds two content packages, which a console
@@ -863,14 +888,18 @@ if ($Aw -and $InstallIso) {
 foreach ($key in @($Keys)) {
     $t = $Titles[$key]
     # One an update makes is made in step 4, with the recompiler's patcher.
-    if ($t.Folder) { continue }
+    # For Black Ops III, extract the disc executables into bo3/tu0/ first.
+    if ($t.Folder -and -not $Bo3) { continue }
     $xexRel = "$Disc/$($t.Xex).xex"
     if (-not (Test-Path (Join-Path $Repo $xexRel))) {
-        Step "extract $($t.Xex).xex from the disc image (read-only)"
+        Step "extract $($t.Xex).xex from the disc image / GOD folder (read-only)"
         Exec $Python @('tools/xdvdfs.py', $Iso, $Disc, "$($t.Xex).xex") -Cwd $Repo -Log "extract_$($t.Xex).log" -Quiet
         if (-not (Test-Path (Join-Path $Repo $xexRel))) { throw "$($t.Xex).xex is not on that disc image: is it $GameName for the Xbox 360?" }
     }
-    try { Test-Xex $Python $t }
+    try {
+        if ($Bo3) { Exec $Python @('tools/check_bo3_xex.py', $xexRel) -Cwd $Repo }
+        else { Test-Xex $Python $t }
+    }
     catch {
         if ($Keys.Count -gt 1) {
             Warn "$($t.Xex).xex is not a build this port supports; skipping the $($t.Label)."
@@ -882,7 +911,7 @@ if ('mp' -notin $Keys) { $Keys = @($Keys | Where-Object { $_ -ne 'mp17' }) }
 $PcKeys = @($PcKeys | Where-Object { $_ -in $Keys })
 if ($Dlc) {
     Step 'look at the downloadable content (read-only)'
-    $dlcTitle = if ($Ghosts) { '415608FC' } elseif ($Aw) { '41560914' } elseif ($Cod4) { '415607E6' } elseif ($Waw) { '4156081C' } elseif ($Bo1) { '41560855' } elseif ($Mw2) { '41560817' } else { '415608CB' }
+    $dlcTitle = if ($Ghosts) { '415608FC' } elseif ($Aw) { '41560914' } elseif ($Cod4) { '415607E6' } elseif ($Waw) { '4156081C' } elseif ($Bo1) { '41560855' } elseif ($Bo3) { '4156091D' } elseif ($Mw2) { '41560817' } else { '415608CB' }
     foreach ($line in @(Exec $Python @('tools/aw_dlc.py', $Dlc, '--title', $dlcTitle) -Cwd $Repo)) {
         if ("$line" -match '^root (.+)$') { $DlcRoot = $Matches[1] }
         elseif ("$line" -match '^update (.+)$') { if (-not $DlcUpdate) { $DlcUpdate = $Matches[1] } }
@@ -893,9 +922,9 @@ if ($Dlc) {
         # game would call it a corrupt content pack, so it is left out and said.
         elseif ("$line" -match '^bad ([^\t]+)\t(.*)$') { Warn "$($Matches[2]). It is not copied or used ($($Matches[1]))." }
     }
-    if ($Aw) {
+    if ($Aw -or $Bo3) {
         if (-not $DlcUpdate) {
-            throw "No title update is in $Dlc. The map packs are for the updated game: copy Content\0000000000000000\41560914\000B0000 off the console as well (docs\dlc.md)."
+            throw "No title update is in $Dlc. Copy Content\0000000000000000\$dlcTitle\000B0000 off the console as well (docs\dlc.md)."
         }
         Note "title update: $(Split-Path -Leaf $DlcUpdate)"
         $DlcFiles += $DlcUpdate
@@ -931,25 +960,19 @@ if ($toRecompile.Count -and (Test-Path (Join-Path $Xenon 'CMakeLists.txt'))) {
 }
 if ($toRecompile.Count -and -not ((Test-Path $XenonExe) -and (Test-Path $AnalyseExe))) {
     $vcvars = Find-VsTools
-    if (-not $vcvars) {
-        Warn 'the recompiler is built with Microsoft''s C++ Build Tools (its libraries and the Windows SDK), which are not installed.'
-        $winget = Get-Command winget -ErrorAction SilentlyContinue
-        if ($winget -and (Ask 'Install Visual Studio Build Tools with the C++ workload now (about 3 GB, asks for administrator rights)?' $true)) {
-            Exec $winget.Source @('install', '--id', 'Microsoft.VisualStudio.BuildTools', '-e', '--accept-package-agreements', '--accept-source-agreements',
-                                  '--override', '--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended')
-            $vcvars = Find-VsTools
+    $useMingwXenon = -not $vcvars
+    if ($useMingwXenon) {
+        Note 'Visual Studio Build Tools not found: building XenonRecomp with portable llvm-mingw.'
+        if (-not (Test-Path "$MingwDir\bin\x86_64-w64-mingw32-clang++.exe")) { Step 'unpack llvm-mingw'; Unpack (Fetch $Pins.LlvmMingw) $MingwDir }
+    } else {
+        if (-not (Test-Path "$Llvm\bin\clang-cl.exe")) {
+            $txz = Fetch $Pins.Llvm
+            Step 'unpack LLVM 18.1.8 (compiler, linker and archiver only)'
+            New-Item -ItemType Directory -Force $Llvm | Out-Null
+            $members = 'clang.exe', 'clang++.exe', 'clang-cl.exe', 'lld-link.exe', 'llvm-ar.exe', 'llvm-lib.exe',
+                       'llvm-rc.exe', 'llvm-mt.exe', 'llvm-ranlib.exe' | ForEach-Object { "*/bin/$_" }
+            Exec $Tar (@('-xf', $txz, '-C', $Llvm, '--strip-components=1') + $members + '*/lib/clang')
         }
-        if (-not $vcvars) {
-            throw 'Install "Build Tools for Visual Studio" with "Desktop development with C++" (https://visualstudio.microsoft.com/downloads/), then run setup again.'
-        }
-    }
-    if (-not (Test-Path "$Llvm\bin\clang-cl.exe")) {
-        $txz = Fetch $Pins.Llvm
-        Step 'unpack LLVM 18.1.8 (compiler, linker and archiver only)'
-        New-Item -ItemType Directory -Force $Llvm | Out-Null
-        $members = 'clang.exe', 'clang++.exe', 'clang-cl.exe', 'lld-link.exe', 'llvm-ar.exe', 'llvm-lib.exe',
-                   'llvm-rc.exe', 'llvm-mt.exe', 'llvm-ranlib.exe' | ForEach-Object { "*/bin/$_" }
-        Exec $Tar (@('-xf', $txz, '-C', $Llvm, '--strip-components=1') + $members + '*/lib/clang')
     }
     if (-not (Test-Path (Join-Path $Xenon 'CMakeLists.txt'))) {
         Step 'clone XenonRecomp'
@@ -961,20 +984,56 @@ if ($toRecompile.Count -and -not ((Test-Path $XenonExe) -and (Test-Path $Analyse
         Exec $GitTools.Git @('-C', $Xenon, '-c', 'core.longpaths=true', 'submodule', 'update', '-q', '--init', '--recursive')
         Exec $GitTools.Git @('-C', $Xenon, 'apply', (Join-Path $Repo 'patches\xenonrecomp-mw2.patch'))
     }
-    Step 'build XenonRecomp (clang-cl + MSVC libraries)'
-    Use-VsTools $vcvars
     $fwd = { param($p) $p -replace '\\', '/' }
-    Exec $CMake @('-S', $Xenon, '-B', "$Xenon\build", '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
-                  "-DCMAKE_MAKE_PROGRAM=$(& $fwd $Ninja)",
-                  # A newer MSVC STL insists on a newer Clang; 18 (what the pipeline pins) compiles it fine.
-                  '-DCMAKE_CXX_FLAGS=/D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH /DWIN32 /D_WINDOWS /EHsc',
-                  "-DCMAKE_C_COMPILER=$(& $fwd "$Llvm\bin\clang-cl.exe")",
-                  "-DCMAKE_CXX_COMPILER=$(& $fwd "$Llvm\bin\clang-cl.exe")",
-                  "-DCMAKE_LINKER=$(& $fwd "$Llvm\bin\lld-link.exe")",
-                  "-DCMAKE_AR=$(& $fwd "$Llvm\bin\llvm-lib.exe")",
-                  "-DCMAKE_RC_COMPILER=$(& $fwd "$Llvm\bin\llvm-rc.exe")",
-                  "-DCMAKE_MT=$(& $fwd "$Llvm\bin\llvm-mt.exe")") -Log 'xenon_configure.log' -Quiet
-    Exec $CMake @('--build', "$Xenon\build", '--target', 'XenonAnalyse', 'XenonRecomp') -Log 'xenon_build.log' -Quiet
+    if ($useMingwXenon) {
+        Step 'build XenonRecomp (llvm-mingw)'
+        Exec $CMake @('-S', $Xenon, '-B', "$Xenon\build", '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
+                      "-DCMAKE_MAKE_PROGRAM=$(& $fwd $Ninja)",
+                      "-DCMAKE_TOOLCHAIN_FILE=$(& $fwd (Join-Path $Repo 'cmake\mingw-w64.cmake'))",
+                      "-DLLVM_MINGW=$(& $fwd $MingwDir)",
+                      '-DCMAKE_CXX_FLAGS=-include cstdlib',
+                      '-DCMAKE_EXE_LINKER_FLAGS=-static') -Log 'xenon_configure.log' -Quiet
+        Exec $CMake @('--build', "$Xenon\build", '--target', 'XenonAnalyse', 'XenonRecomp') -Log 'xenon_build.log' -Quiet
+    } else {
+        Step 'build XenonRecomp (clang-cl + MSVC libraries)'
+        Use-VsTools $vcvars
+        Exec $CMake @('-S', $Xenon, '-B', "$Xenon\build", '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
+                      "-DCMAKE_MAKE_PROGRAM=$(& $fwd $Ninja)",
+                      # A newer MSVC STL insists on a newer Clang; 18 (what the pipeline pins) compiles it fine.
+                      '-DCMAKE_CXX_FLAGS=/D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH /DWIN32 /D_WINDOWS /EHsc',
+                      "-DCMAKE_C_COMPILER=$(& $fwd "$Llvm\bin\clang-cl.exe")",
+                      "-DCMAKE_CXX_COMPILER=$(& $fwd "$Llvm\bin\clang-cl.exe")",
+                      "-DCMAKE_LINKER=$(& $fwd "$Llvm\bin\lld-link.exe")",
+                      "-DCMAKE_AR=$(& $fwd "$Llvm\bin\llvm-lib.exe")",
+                      "-DCMAKE_RC_COMPILER=$(& $fwd "$Llvm\bin\llvm-rc.exe")",
+                      "-DCMAKE_MT=$(& $fwd "$Llvm\bin\llvm-mt.exe")") -Log 'xenon_configure.log' -Quiet
+        Exec $CMake @('--build', "$Xenon\build", '--target', 'XenonAnalyse', 'XenonRecomp') -Log 'xenon_build.log' -Quiet
+    }
+}
+
+# Patch updated executables with XenonRecomp's patcher (tools/xexpatch.cpp).
+function Ensure-XexPatcher {
+    $patcher = Join-Path $Xenon 'build\xexpatch.exe'
+    if (Test-Path $patcher) { return $patcher }
+    $vcvars = Find-VsTools
+    $msvcLibs = @((Join-Path $Xenon 'build\XenonUtils\XenonUtils.lib'), (Join-Path $Xenon 'build\thirdparty\disasm\disasm.lib'))
+    if ($vcvars -and (Test-Path "$Llvm\bin\clang-cl.exe") -and @($msvcLibs | Where-Object { -not (Test-Path $_) }).Count -eq 0) {
+        Use-VsTools $vcvars
+        Exec "$Llvm\bin\clang-cl.exe" (@('/nologo', '/std:c++20', '/O1', '/EHsc', '/MT', '/D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH',
+                                          "/I$Xenon\XenonUtils", "/I$Xenon\thirdparty\simde", (Join-Path $Repo 'tools\xexpatch.cpp')) + $msvcLibs +
+                                        @("/Fe$patcher", "/Fo$Xenon\build\")) -Log 'xexpatch_build.log' -Quiet
+        return $patcher
+    }
+    $mingwLibs = @((Join-Path $Xenon 'build\XenonUtils\libXenonUtils.a'), (Join-Path $Xenon 'build\thirdparty\disasm\libdisasm.a'))
+    if (-not (Test-Path "$MingwDir\bin\x86_64-w64-mingw32-clang++.exe")) { Step 'unpack llvm-mingw'; Unpack (Fetch $Pins.LlvmMingw) $MingwDir }
+    if (@($mingwLibs | Where-Object { -not (Test-Path $_) }).Count) {
+        throw 'The patcher is built with the recompiler''s libraries, which are not here: run setup once with -Recomp.'
+    }
+    Exec "$MingwDir\bin\x86_64-w64-mingw32-clang++.exe" (@('-std=c++20', '-O1', '-static',
+                                                           "-I$Xenon\XenonUtils", "-I$Xenon\thirdparty\simde",
+                                                           (Join-Path $Repo 'tools\xexpatch.cpp')) + $mingwLibs +
+                                                         @('-o', $patcher)) -Log 'xexpatch_build.log' -Quiet
+    return $patcher
 }
 
 # The executable the title update makes of the disc's multiplayer: the
@@ -987,18 +1046,7 @@ if ('mp17' -in $Keys) {
     if (-not (Test-Path $updated)) {
         Step 'apply the title update''s patch to default_mp.xex'
         New-Item -ItemType Directory -Force (Split-Path -Parent $updated) | Out-Null
-        $patcher = Join-Path $Xenon 'build\xexpatch.exe'
-        if (-not (Test-Path $patcher)) {
-            $libraries = @((Join-Path $Xenon 'build\XenonUtils\XenonUtils.lib'), (Join-Path $Xenon 'build\thirdparty\disasm\disasm.lib'))
-            $vcvars = Find-VsTools
-            if (-not $vcvars -or @($libraries | Where-Object { -not (Test-Path $_) }).Count -or -not (Test-Path "$Llvm\bin\clang-cl.exe")) {
-                throw 'The patcher is built with the recompiler''s libraries, which are not here: run setup once with -Recomp, then again with -Dlc.'
-            }
-            Use-VsTools $vcvars
-            Exec "$Llvm\bin\clang-cl.exe" (@('/nologo', '/std:c++20', '/O1', '/EHsc', '/MT', '/D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH',
-                                              "/I$Xenon\XenonUtils", "/I$Xenon\thirdparty\simde", (Join-Path $Repo 'tools\xexpatch.cpp')) + $libraries +
-                                            @("/Fe$patcher", "/Fo$Xenon\build\")) -Log 'xexpatch_build.log' -Quiet
-        }
+        $patcher = Ensure-XexPatcher
         $patch = Join-Path (Split-Path -Parent $updated) 'default_mp.xexp'
         Exec $Python @('tools/aw_dlc.py', $Dlc, '--patch', $patch) -Cwd $Repo -Log 'extract_update_patch.log' -Quiet
         Exec $patcher @((Join-Path $Repo "$Disc\default_mp.xex"), $patch, "$updated.part") -Log 'xexpatch.log' -Quiet
@@ -1008,6 +1056,30 @@ if ('mp17' -in $Keys) {
     catch {
         Remove-Item -Force $updated
         throw "That title update does not make the executable this port is for (title update 17's): $($_.Exception.Message)"
+    }
+}
+
+# Black Ops III requires title update 5 applied to both disc executables
+# (bo3/tu0 -> bo3/tu5) before recompilation.
+if ($Bo3) {
+    foreach ($key in @($Keys)) {
+        $t = $Titles[$key]
+        $updated = Join-Path $Repo (XexOf $t)
+        if (-not (Test-Path $updated)) {
+            Step "apply title update 5 patch to $($t.Xex).xex"
+            New-Item -ItemType Directory -Force (Split-Path -Parent $updated) | Out-Null
+            $patcher = Ensure-XexPatcher
+            $patchName = "$($t.Xex).xexp"
+            $patch = Join-Path (Split-Path -Parent $updated) $patchName
+            Exec $Python @('tools/aw_dlc.py', $Dlc, '--title', '4156091D', '--patch', $patch, '--patch-name', $patchName) -Cwd $Repo -Log "extract_update_$($t.Name).log" -Quiet
+            Exec $patcher @((Join-Path $Repo "$Disc\$($t.Xex).xex"), $patch, "$updated.part") -Log "xexpatch_$($t.Name).log" -Quiet
+            Move-Item -Force "$updated.part" $updated
+        }
+        try { Test-Xex $Python $t }
+        catch {
+            Remove-Item -Force $updated
+            throw "That title update does not make the BO3 TU5 executable this port is for ($($t.Xex).xex): $($_.Exception.Message)"
+        }
     }
 }
 
@@ -1026,7 +1098,7 @@ foreach ($key in @($Keys)) {
         # Call of Duty 4 has a kind of jump table the analyser does not
         # recognise. Its own alone: the other games' tables are part of what
         # their game code is checked against, and stay as the analyser writes them.
-        if ($Cod4 -or $Aw -or $Waw -or $Bo1) { Exec $Python @('tools/intext_switch_tables.py') -Cwd $Repo -Log "$($t.Name)_intext_tables.log" -Quiet }
+        if ($Cod4 -or $Aw -or $Waw -or $Bo1 -or $Bo3) { Exec $Python @('tools/intext_switch_tables.py') -Cwd $Repo -Log "$($t.Name)_intext_tables.log" -Quiet }
         # XenonRecomp crashes, rather than complaining, when its output directory is missing.
         # The tree of the run before is kept beside it until this one is
         # whole, to tell which files come out as they were; a tree without
@@ -1044,8 +1116,9 @@ foreach ($key in @($Keys)) {
         $tables = & $count (Join-Path $Repo "config\$($t.Tables)") '[[switch]]'
         $bad = (& $count $recompLog 'Unrecognized instruction') + (& $count $recompLog 'trying to jump outside function')
         $stepped = [int]$t.Stepped
-        Note "files: $files (expect $($t.Files))   jump tables: $tables (expect $($t.Jump))   recompiler errors: $bad (expect $stepped)"
-        if ($files -ne $t.Files -or $tables -ne $t.Jump -or $bad -ne $stepped) { Warn 'the recompiled tree differs from the tested one; the build may fail or misbehave.' }
+        $expectedFilesText = if ($t.Files -gt 0) { " (expect $($t.Files))" } else { '' }
+        Note "files: $files$expectedFilesText   jump tables: $tables (expect $($t.Jump))   recompiler errors: $bad (expect $stepped)"
+        if (($t.Files -gt 0 -and $files -ne $t.Files) -or $tables -ne $t.Jump -or $bad -ne $stepped) { Warn 'the recompiled tree differs from the tested one; the build may fail or misbehave.' }
         Step 'generate the shared header'
         Exec $Python @('tools/genshared.py') -Cwd $Repo -Log "$($t.Name)_genshared.log" -Quiet
         # A file that came out as it was keeps its date, so the build
@@ -1273,7 +1346,9 @@ if ($ForPc) {
         $built = if ($Mw2) { 'mw2.exe' } else { "$($t.Name).exe" }
         $exe = "$($t.Lib).exe"
         Copy-Item (Join-Path $buildDir $built) (Join-Path $pc $exe) -Force
-        $launcher = if ($key -eq 'mp17') { 'Multiplayer with map packs.cmd' } elseif ($key -eq 'mp') { 'Multiplayer.cmd' } else { 'Campaign.cmd' }
+        $launcher = if ($Bo3) {
+            if ($key -eq 'mp') { 'Zombies.cmd' } else { 'Multiplayer.cmd' }
+        } elseif ($key -eq 'mp17') { 'Multiplayer with map packs.cmd' } elseif ($key -eq 'mp') { 'Multiplayer.cmd' } else { 'Campaign.cmd' }
         $lines = '@echo off', "rem Settings are in .env beside this file (docs/switches.md); the log is $Game.log.",
                  'cd /d "%~dp0"', "$exe game\$($t.Xex).xex game"
         [IO.File]::WriteAllText((Join-Path $pc $launcher), (($lines -join "`r`n") + "`r`n"))
@@ -1286,6 +1361,15 @@ if ($ForPc) {
                      'cd /d "%~dp0"', "set MW2_LAUNCH_DATA=$data", "$exe game\$($t.Xex).xex game"
             [IO.File]::WriteAllText((Join-Path $pc 'Exo Zombies.cmd'), (($lines -join "`r`n") + "`r`n"))
         }
+    }
+    if ($Bo3) {
+        Copy-Item (Join-Path $PSScriptRoot 'BO3Launcher.ps1') (Join-Path $pc 'BO3Launcher.ps1') -Force
+        $cmdLines = @(
+            '@echo off',
+            'cd /d "%~dp0"',
+            'start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0BO3Launcher.ps1"'
+        )
+        [IO.File]::WriteAllText((Join-Path $pc 'Play Black Ops III.cmd'), (($cmdLines -join "`r`n") + "`r`n"))
     }
     if ($Game -eq 'mw3' -and @($Keys) -contains 'mp') { Install-CamoPacks (Join-Path $pcGame 'camos') }
     $envFile = Join-Path $pc '.env'
@@ -1308,6 +1392,7 @@ if ($ForPc) {
         # rather than given a copy of their 4 GB. Each has a log of its own
         # name.
         $settings = if ($Cod4) { $online + "MW2_LOG_FILE=cod4.log`n" }
+                    elseif ($Bo3) { $online + "MW2_LOG_FILE=bo3.log`n" }
                     elseif ($Waw) { "MW2_NAME=$name`nMW2_FULLSCREEN=0`nMW2_LOG_FILE=waw.log`n" }
                     elseif ($Bo1) { "MW2_NAME=$name`nMW2_FULLSCREEN=0`nMW2_LOG_FILE=bo1.log`n" }
                     # No relay: its play over one has not been run.
@@ -1433,8 +1518,12 @@ if ($ForAndroid -and $Apks.Count -and $NoInstall) {
 Step 'done'
 foreach ($item in $Apks) { Note "APK: $($item.Apk)" }
 if ($ForPc) {
-    Note "Windows game: $PcFolder (start Campaign.cmd or Multiplayer.cmd; settings in .env)"
-    if ('mp' -in $PcKeys) { Note "Split screen: two controllers (the keyboard and mouse are the first one's), Multiplayer.cmd, then $(if ($Aw) { 'LOCAL PLAY' } else { 'SPLIT SCREEN' }) in its menu and A at each controller." }
+    if ($Bo3) {
+        Note "Windows game: $PcFolder (start ""Play Black Ops III.cmd"", Multiplayer.cmd, or Zombies.cmd; settings in .env)"
+    } else {
+        Note "Windows game: $PcFolder (start Campaign.cmd or Multiplayer.cmd; settings in .env)"
+    }
+    if (-not $Bo3 -and 'mp' -in $PcKeys) { Note "Split screen: two controllers (the keyboard and mouse are the first one's), Multiplayer.cmd, then $(if ($Aw) { 'LOCAL PLAY' } else { 'SPLIT SCREEN' }) in its menu and A at each controller." }
     if ('mp17' -in $PcKeys) { Note 'With your map packs: "Multiplayer with map packs.cmd" and "Exo Zombies.cmd" (docs\dlc.md).' }
     elseif ($DlcRoot) { Note 'Your map packs are read from where they are (MW2_DLC_DIR in .env; docs\dlc.md).' }
 }

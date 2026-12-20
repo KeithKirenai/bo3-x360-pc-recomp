@@ -21,6 +21,7 @@
 #include "../gpu/vulkan/presenter.h"
 #include "../menu_pointer.h"
 #include "../mouse_look.h"
+#include "../live_options.h"
 #include "../title.h"
 #include "../title_pulse.h"
 #include "../env.h"
@@ -319,7 +320,19 @@ namespace
     // the mouse: its response curve (aim_assist/view_input_3.graph), the
     // 1200 degrees a second squared a turn speeds up by, its slowing near a
     // target, and its own sensitivity setting, which multiplies all of this.
-    constexpr float kDegreesPerCount = 0.022f;              // the PC game's, at a `sensitivity` of 1
+    constexpr float kDegreesPerCount = 0.022f;
+    std::atomic<float> g_mouseSensitivity{ -1.0f };
+
+    float CurrentMouseSensitivity()
+    {
+        float v = g_mouseSensitivity.load(std::memory_order_relaxed);
+        if (v < 0.0f)
+        {
+            v = kDegreesPerCount * float(std::clamp(env::Real("MW2_MOUSE_SENSITIVITY", 5.0), 0.1, 100.0));
+            g_mouseSensitivity.store(v, std::memory_order_relaxed);
+        }
+        return v;
+    }              // the PC game's, at a `sensitivity` of 1
     constexpr float kDeadZone = 0.2f, kDeadZoneTop = 0.01f;
     constexpr float kTurnAcross[2] = { 260.0f, 90.0f };     // from the hip, down the sights
     constexpr float kTurnUpDown[2] = { 90.0f, 55.0f };
@@ -449,8 +462,7 @@ namespace
             return b;
         }
         // MW2_MOUSE_SENSITIVITY is the PC game's `sensitivity`, 5 as there.
-        static const float degrees =
-            kDegreesPerCount * float(std::clamp(env::Real("MW2_MOUSE_SENSITIVITY", 5.0), 0.1, 100.0));
+        const float degrees = CurrentMouseSensitivity();
         // MW2_TOUCH_LOOK=1: the counts turn the view as a finger on a phone's
         // look area does (android/input.cpp), an angle the title's Sensitivity
         // option does not scale while the title is working a view out, in any
@@ -1153,4 +1165,11 @@ PPC_FUNC(__imp__XamInputSetState)
     }
 #endif
     ctx.r3.u64 = X_ERROR_DEVICE_NOT_CONNECTED;
+}
+
+void live::SetMouseSensitivity(double sensitivity)
+{
+    g_mouseSensitivity.store(
+        kDegreesPerCount * float(std::clamp(sensitivity, 0.1, 100.0)),
+        std::memory_order_relaxed);
 }
